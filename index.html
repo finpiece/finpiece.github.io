@@ -4,974 +4,927 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FinPiece – Bills, Cards &amp; Expenses, Only on Your Phone</title>
-<meta name="description" content="FinPiece keeps your credit card bills, insurance premiums, expenses, money lent, To-Dos and documents in one private app. 100% offline and encrypted. Now on Google Play.">
-<meta name="theme-color" content="#EC4899">
+<meta name="description" content="Log every UPI or card payment in one tap with Smart Expense Capture, and use FinPiece on your laptop over Bluetooth. Card bills, insurance, expenses and documents in one private app. 100% offline, no sign-up. On Google Play.">
+<meta name="theme-color" content="#0E0A18">
 <link rel="canonical" href="https://finpiece.github.io/">
 <link rel="icon" type="image/png" href="images/icon-64.png">
 <link rel="apple-touch-icon" href="images/icon-192.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="FinPiece – Your money. Only on your phone.">
-<meta property="og:description" content="Cards, bills, insurance, expenses and money plans in one private, offline app. Now on Google Play.">
+<meta property="og:description" content="Paid by UPI or card? Log it in one tap. Cards, bills, insurance and expenses. 100% offline. No sign-up. On Google Play.">
 <meta property="og:image" content="https://finpiece.github.io/images/og-image.jpg">
 <meta property="og:url" content="https://finpiece.github.io/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,600;1,800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="images/screens/04-dashboard.webp">
 <script>
-  // Theme before paint (per-viewer convenience only).
+  // Theme before paint: saved choice, else the device setting. Dark is the default look.
   (function () {
     var d = document.documentElement; d.classList.add('js');
-    try { var t = localStorage.getItem('fp-theme'); if (t === 'dark' || t === 'light') d.setAttribute('data-theme', t); } catch (e) {}
+    var t = null; try { t = localStorage.getItem('fp-theme'); } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+    d.setAttribute('data-theme', t);
   })();
 </script>
 <style>
   :root {
-    --bg: #FFF8F0;
-    --bg-2: #FFF1E4;
-    --surface: #FFFFFF;
-    --ink: #2A211B;
-    --ink-2: #5E5149;
-    --muted: #8A7B70;
-    --line: #EFE3D6;
-    --orange: #FF8A3D;
-    --pink: #EC4899;
-    --purple: #8B5CF6;
-    --gold: #C78D3D;
-    --green: #2F9E6B;
-    --blue: #2F86E0;
+    --pink: #EC4899; --orange: #FF8A3D; --purple: #8B5CF6; --teal: #14B8A6; --blue: #3B82F6; --green: #22C55E;
     --grad: linear-gradient(120deg, #FF8A3D 0%, #EC4899 50%, #8B5CF6 100%);
-    --grad-soft: linear-gradient(120deg, #FFE3CF 0%, #FCD6E8 50%, #E6DBFF 100%);
-    --shadow: 0 20px 50px -20px rgba(120, 50, 40, .28);
-    --shadow-sm: 0 8px 24px -12px rgba(120, 50, 40, .25);
-    --radius: 24px;
+    --bg: #0E0A18; --bg-2: #160F25; --surface: rgba(255,255,255,.05); --surface-2: rgba(255,255,255,.09);
+    --ink: #F7F2FF; --ink-2: #C9BEDD; --muted: #9A8DB3; --line: rgba(255,255,255,.10);
+    --glow: .55; --shadow: 0 30px 80px -20px rgba(0,0,0,.65);
+    --radius: 22px; --maxw: 1180px;
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #15100D; --bg-2: #1C1511; --surface: #241B16; --ink: #F7EEE6; --ink-2: #D3C4B8; --muted: #A8978A;
-      --line: #3A2E26; --grad-soft: linear-gradient(120deg, #3A2318 0%, #3A1A2C 50%, #2A2046 100%);
-      --shadow: 0 20px 50px -20px rgba(0, 0, 0, .7); --shadow-sm: 0 8px 24px -12px rgba(0, 0, 0, .6);
-    }
+  [data-theme="light"] {
+    --bg: #FFF8F0; --bg-2: #FFF0E3; --surface: rgba(255,255,255,.75); --surface-2: #FFFFFF;
+    --ink: #24192F; --ink-2: #54465F; --muted: #7C6D86; --line: rgba(60,30,80,.10);
+    --glow: .35; --shadow: 0 30px 70px -25px rgba(120,50,110,.35);
   }
-  :root[data-theme="dark"] {
-    --bg: #15100D; --bg-2: #1C1511; --surface: #241B16; --ink: #F7EEE6; --ink-2: #D3C4B8; --muted: #A8978A;
-    --line: #3A2E26; --grad-soft: linear-gradient(120deg, #3A2318 0%, #3A1A2C 50%, #2A2046 100%);
-    --shadow: 0 20px 50px -20px rgba(0, 0, 0, .7); --shadow-sm: 0 8px 24px -12px rgba(0, 0, 0, .6);
-  }
-
   *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; }
   body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    font-size: 17px; line-height: 1.6; overflow-x: clip;
+    margin: 0; background: var(--bg); color: var(--ink); overflow-x: clip;
+    font: 500 16px/1.5 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    transition: background .4s, color .4s;
   }
-  img { max-width: 100%; display: block; }
-  a { color: inherit; }
-  h1, h2, h3 { line-height: 1.15; margin: 0; letter-spacing: -.02em; }
-  .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 16px; }
-  @media (min-width: 720px) { .wrap { padding: 0 28px; } }
-  .grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .eyebrow {
-    display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: .12em;
-    text-transform: uppercase; color: var(--pink);
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; border-radius: 10px; }
+  .wrap { width: min(var(--maxw), 100% - 40px); margin-inline: auto; }
+  .i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .grad-text { color: var(--pink); }
+  @supports (-webkit-background-clip: text) {
+    .grad-text { background: var(--grad); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shift 6s ease-in-out infinite alternate; }
   }
-  .eyebrow::before { content: ""; width: 22px; height: 3px; border-radius: 3px; background: var(--grad); }
-  .section { padding: 88px 0; position: relative; }
-  .section-head { max-width: 720px; margin: 0 auto 48px; text-align: center; }
-  .section-head h2 { font-size: clamp(30px, 5vw, 48px); font-weight: 800; margin: 12px 0 14px; }
-  .section-head p { color: var(--ink-2); margin: 0; font-size: 18px; }
-  svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  @keyframes shift { to { background-position: 100% 0; } }
 
-  /* ---------- Nav ---------- */
-  .nav {
-    position: sticky; top: 0; z-index: 50; backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px);
-    background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid transparent; transition: border-color .3s;
-  }
-  .nav.scrolled { border-bottom-color: var(--line); }
-  .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 12px; }
-  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 20px; }
-  .brand img { width: 38px; height: 38px; border-radius: 11px; box-shadow: var(--shadow-sm); }
-  .nav-links { display: none; gap: 26px; font-weight: 600; font-size: 15px; }
-  .nav-links a { text-decoration: none; color: var(--ink-2); }
-  .nav-links a:hover { color: var(--pink); }
-  @media (min-width: 920px) { .nav-links { display: flex; } }
-  .nav-right { display: flex; align-items: center; gap: 10px; }
-  .icon-btn {
-    width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-    display: grid; place-items: center; cursor: pointer;
-  }
-  .icon-btn .sun { display: none; }
-  :root[data-theme="dark"] .icon-btn .sun { display: block; }
-  :root[data-theme="dark"] .icon-btn .moon { display: none; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .icon-btn .sun { display: block; }
-    :root:not([data-theme="light"]) .icon-btn .moon { display: none; }
-  }
-  .pill-soon {
-    display: none; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; background: var(--grad); color: #fff;
-    font-weight: 700; font-size: 14px; text-decoration: none; box-shadow: 0 10px 24px -10px rgba(236, 72, 153, .7);
-  }
-  @media (min-width: 560px) { .pill-soon { display: inline-flex; } }
+  /* ---------- Ambient background: aurora + grid + cursor spotlight ---------- */
+  .aurora { position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; }
+  .aurora span { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(90px); opacity: var(--glow); mix-blend-mode: screen; }
+  [data-theme="light"] .aurora span { mix-blend-mode: multiply; opacity: .22; }
+  .aurora span:nth-child(1) { background: var(--pink); top: -25vmax; left: -15vmax; animation: drift1 22s ease-in-out infinite alternate; }
+  .aurora span:nth-child(2) { background: var(--purple); top: 10vh; right: -25vmax; animation: drift2 26s ease-in-out infinite alternate; }
+  .aurora span:nth-child(3) { background: var(--orange); bottom: -35vmax; left: 20vw; width: 50vmax; height: 50vmax; animation: drift3 30s ease-in-out infinite alternate; }
+  @keyframes drift1 { to { transform: translate(18vw, 22vh) scale(1.15); } }
+  @keyframes drift2 { to { transform: translate(-20vw, 30vh) scale(.9); } }
+  @keyframes drift3 { to { transform: translate(-15vw, -25vh) scale(1.2); } }
+  .grid-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 56px 56px; mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%); opacity: .55; }
+  .spot { position: fixed; z-index: -1; width: 520px; height: 520px; left: 0; top: 0; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(236,72,153,.16), transparent 65%); transform: translate(-50%, -50%); transition: opacity .3s; opacity: 0; }
 
-  /* ---------- Videos ---------- */
-  .vids { display: grid; gap: 20px; }
-  @media (min-width: 820px) { .vids { grid-template-columns: 1fr 1fr; } }
-  .vid {
-    position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 28px; border-radius: var(--radius);
-    background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm); text-decoration: none; color: var(--ink);
-    transition: transform .25s ease, box-shadow .25s ease;
-  }
-  .vid:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
-  .vid .yt { width: 64px; height: 44px; border-radius: 12px; background: #FF0033; display: grid; place-items: center; box-shadow: 0 12px 24px -12px rgba(255, 0, 51, .7); }
-  .vid .yt svg { width: 22px; height: 22px; fill: #fff; stroke: none; margin-left: 3px; }
-  .vid .tagline { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-  .vid h3 { font-size: 22px; font-weight: 800; margin: 0; }
-  .vid p { margin: 0; color: var(--ink-2); font-size: 16px; }
-  .vid .go { margin-top: auto; font-weight: 700; color: var(--pink); }
+  /* ---------- Top bar ---------- */
+  .progress { position: fixed; top: 0; left: 0; height: 3px; width: 100%; background: var(--grad); transform-origin: 0 50%; transform: scaleX(0); z-index: 60; }
+  header.top { position: sticky; top: 0; z-index: 50; transition: background .3s, box-shadow .3s, backdrop-filter .3s; }
+  header.top.scrolled { background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 1px 0 var(--line); }
+  .nav { display: flex; align-items: center; gap: 18px; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -.01em; }
+  .brand img { width: 34px; height: 34px; border-radius: 10px; }
+  .links { display: none; gap: 4px; margin-left: auto; }
+  .links a { padding: 8px 14px; border-radius: 999px; color: var(--ink-2); font-weight: 600; font-size: 14.5px; transition: background .2s, color .2s; }
+  .links a:hover { background: var(--surface-2); color: var(--ink); }
+  .links a.on { color: var(--ink); background: var(--surface); }
+  .nav-end { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+  @media (min-width: 860px) { .links { display: flex; } .nav-end { margin-left: 8px; } }
+  .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; transition: transform .2s; }
+  .icon-btn:hover { transform: rotate(-18deg); }
+  .icon-btn .sun { display: none; } [data-theme="dark"] .icon-btn .sun { display: block; } [data-theme="dark"] .icon-btn .moon { display: none; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px; font-weight: 700; font-size: 15.5px; cursor: pointer; border: 0; position: relative; isolation: isolate; transition: transform .2s, box-shadow .2s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { color: #fff; background: var(--grad); background-size: 160% 100%; box-shadow: 0 12px 34px -10px rgba(236,72,153,.7); animation: shift 5s ease-in-out infinite alternate; }
+  .btn-ghost { color: var(--ink); background: var(--surface); border: 1px solid var(--line); backdrop-filter: blur(8px); }
+  .btn-sm { min-height: 42px; padding: 0 16px; font-size: 14px; white-space: nowrap; gap: 6px; }
+  @media (max-width: 399px) { .nav .long { display: none; } }
+  .play { padding: 0 24px 0 18px; min-height: 60px; text-align: left; }
+  .play small { display: block; font-size: 11px; letter-spacing: .06em; opacity: .85; font-weight: 600; }
+  .play strong { display: block; font-size: 19px; line-height: 1.1; }
+  .play svg { width: 28px; height: 28px; fill: #fff; stroke: none; }
 
   /* ---------- Hero ---------- */
-  .hero { position: relative; padding: 48px 0 40px; overflow: hidden; }
-  .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; z-index: 0; pointer-events: none; }
-  .blob.b1 { width: 420px; height: 420px; background: #FF8A3D; top: -120px; left: -140px; }
-  .blob.b2 { width: 460px; height: 460px; background: #EC4899; top: 80px; right: -160px; opacity: .45; }
-  .blob.b3 { width: 380px; height: 380px; background: #8B5CF6; bottom: -160px; left: 30%; opacity: .35; }
-  .hero-grid { position: relative; z-index: 1; display: grid; gap: 40px; align-items: center; }
-  @media (min-width: 980px) { .hero-grid { grid-template-columns: 1.02fr 1fr; gap: 24px; } .hero { padding: 72px 0 64px; } }
-  .badge-soon {
-    display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 8px; border-radius: 999px;
-    background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm); font-weight: 600; font-size: 14px;
-  }
-  .badge-soon .dot { width: 26px; height: 26px; border-radius: 50%; background: var(--grad); display: grid; place-items: center; color: #fff; }
-  .badge-soon .live { width: 8px; height: 8px; border-radius: 50%; background: #22C55E; box-shadow: 0 0 0 0 rgba(34, 197, 94, .6); animation: ping 2s infinite; }
-  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, .55); } 80%, 100% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); } }
-  .hero h1 { font-size: clamp(40px, 7.4vw, 76px); font-weight: 800; margin: 22px 0 18px; }
-  .hero h1 .serif { font-family: "Fraunces", Georgia, serif; font-weight: 700; font-style: italic; letter-spacing: -.01em; }
-  .hero .lead { font-size: clamp(18px, 2.2vw, 21px); color: var(--ink-2); max-width: 560px; margin: 0 0 28px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 30px; padding: 0; list-style: none; }
-  .chips li { padding: 7px 14px; border-radius: 999px; font-weight: 600; font-size: 14px; color: #fff; }
-  .chips li:nth-child(1) { background: #7C5CF6; } .chips li:nth-child(2) { background: #2F86E0; }
-  .chips li:nth-child(3) { background: #2F9E6B; } .chips li:nth-child(4) { background: #F08A24; }
-  .chips li:nth-child(5) { background: #E8467C; } .chips li:nth-child(6) { background: #8A5A2B; }
-  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  .play-soon {
-    display: inline-flex; align-items: center; gap: 12px; padding: 12px 22px 12px 16px; border-radius: 16px; background: #111;
-    color: #fff; text-decoration: none; box-shadow: var(--shadow); border: 1px solid rgba(255, 255, 255, .12);
-  }
-  .play-soon small { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
-  .play-soon strong { display: block; font-size: 19px; line-height: 1.1; }
-  .play-soon .tri { width: 30px; height: 30px; }
-  .btn-ghost {
-    display: inline-flex; align-items: center; gap: 8px; padding: 14px 20px; border-radius: 16px; font-weight: 700; text-decoration: none;
-    background: var(--surface); border: 1px solid var(--line); color: var(--ink);
-  }
-  .btn-ghost:hover { border-color: var(--pink); color: var(--pink); }
-  .android-note { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+  .hero { padding: 36px 0 40px; overflow: clip; }
+  .hero-grid { display: grid; gap: 44px; align-items: center; }
+  @media (min-width: 960px) { .hero-grid { grid-template-columns: 1.05fr .95fr; min-height: calc(100vh - 140px); } .hero { padding-top: 10px; } }
+  .live { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-weight: 700; font-size: 13.5px; color: var(--ink-2); backdrop-filter: blur(8px); }
+  .live b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--grad); }
+  .live b svg { width: 12px; height: 12px; fill: #fff; stroke: none; }
+  .ping { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: ping 2s infinite; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.6); } 80%,100% { box-shadow: 0 0 0 10px rgba(34,197,94,0); } }
+  h1 { font-size: clamp(44px, 8.2vw, 92px); line-height: .98; letter-spacing: -.045em; font-weight: 800; margin: 22px 0 18px; }
+  h1 .line { display: block; overflow: hidden; padding-bottom: .06em; }
+  h1 .line > span { display: inline-block; transform: translateY(105%); animation: rise .9s cubic-bezier(.2,.8,.2,1) forwards; }
+  h1 .line:nth-child(2) > span { animation-delay: .12s; }
+  @keyframes rise { to { transform: none; } }
+  .rotator { font-size: clamp(19px, 2.4vw, 24px); font-weight: 700; color: var(--ink-2); display: flex; gap: .4em; align-items: baseline; flex-wrap: wrap; min-height: 1.6em; }
+  .rotator .word { color: var(--ink); position: relative; display: inline-block; min-width: 7ch; }
+  .rotator .word::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 3px; border-radius: 3px; background: var(--grad); transform-origin: 0; animation: bar 2.6s ease-in-out infinite; }
+  @keyframes bar { 0% { transform: scaleX(0); } 30%,80% { transform: scaleX(1); } 100% { transform: scaleX(0); transform-origin: 100% 0; } }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 30px 0 26px; }
+  .ticks { display: flex; flex-wrap: wrap; gap: 8px 18px; list-style: none; padding: 0; margin: 0; color: var(--ink-2); font-weight: 600; font-size: 14.5px; }
+  .ticks li { display: flex; align-items: center; gap: 7px; }
+  .ticks svg { width: 18px; height: 18px; color: var(--green); }
 
-  .phones { position: relative; height: 560px; max-width: 560px; margin: 0 auto; width: 100%; }
-  .phone {
-    position: absolute; width: 250px; aspect-ratio: 9 / 16; border-radius: 34px; padding: 8px; background: #17110E;
-    box-shadow: 0 40px 80px -30px rgba(90, 30, 60, .55), inset 0 0 0 2px #3A2C24;
-  }
-  .phone img { width: 100%; height: 100%; object-fit: cover; border-radius: 27px; }
-  .phones .p1 { left: 50%; top: 10px; transform: translateX(-50%); z-index: 3; animation: float 6s ease-in-out infinite; }
-  .phones .p2 { left: 0; top: 90px; transform: rotate(-9deg) scale(.86); z-index: 2; animation: float2 7s ease-in-out infinite; }
-  .phones .p3 { right: 0; top: 90px; transform: rotate(9deg) scale(.86); z-index: 2; animation: float3 7.5s ease-in-out infinite; }
-  @keyframes float { 50% { transform: translateX(-50%) translateY(-14px); } }
-  @keyframes float2 { 50% { transform: rotate(-9deg) scale(.86) translateY(-12px); } }
-  @keyframes float3 { 50% { transform: rotate(9deg) scale(.86) translateY(-12px); } }
-  .tag-float {
-    position: absolute; z-index: 4; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px;
-    background: var(--surface); box-shadow: var(--shadow); font-weight: 700; font-size: 14px; border: 1px solid var(--line);
-  }
-  .tag-float .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; }
-  .tag-float.t1 { left: 2%; bottom: 40px; } .tag-float.t1 .ic { background: #2F9E6B; }
-  .tag-float.t2 { right: 0; top: 18px; } .tag-float.t2 .ic { background: var(--grad); }
-  @media (max-width: 560px) {
-    .phones { height: 470px; }
-    .phone { width: 210px; }
-    .phones .p2 { left: -30px; } .phones .p3 { right: -30px; }
-    .tag-float { font-size: 12px; padding: 8px 10px; } .tag-float .ic { width: 28px; height: 28px; }
-    .tag-float.t1 { left: 0; bottom: 20px; }
-  }
+  /* 3D phone */
+  .stage { position: relative; height: 640px; perspective: 1400px; display: grid; place-items: center; }
+  @media (max-width: 560px) { .stage { height: 560px; } }
+  .phone { --rx: 6deg; --ry: -16deg; position: relative; width: 290px; aspect-ratio: 9 / 16.6; border-radius: 46px; padding: 11px;
+    background: linear-gradient(145deg, #3a2f4d, #0b0812 60%, #2b2238); box-shadow: var(--shadow), inset 0 0 0 1.5px rgba(255,255,255,.18), 0 0 0 1px rgba(0,0,0,.4);
+    transform: rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2,.8,.2,1); animation: float 7s ease-in-out infinite; }
+  @media (max-width: 560px) { .phone { width: 250px; } }
+  @keyframes float { 50% { translate: 0 -14px; } }
+  .phone::before { content: ""; position: absolute; top: 20px; left: 50%; width: 84px; height: 24px; translate: -50% 0; border-radius: 20px; background: #000; z-index: 3; }
+  .phone::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 4;
+    background: linear-gradient(115deg, rgba(255,255,255,.22) 0%, transparent 28%, transparent 70%, rgba(255,255,255,.06) 100%); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: #fff; }
+  .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: top; opacity: 0; transform: scale(1.06); transition: opacity .8s ease, transform 1.2s cubic-bezier(.2,.8,.2,1); padding-top: 34px; background: #fff; }
+  .screen img.dark { background: #000; }
+  .screen img.on { opacity: 1; transform: none; }
+  .halo { position: absolute; width: 420px; height: 420px; border-radius: 50%; background: conic-gradient(from 0deg, var(--orange), var(--pink), var(--purple), var(--teal), var(--orange)); filter: blur(70px); opacity: calc(var(--glow) * .9); animation: spin 18s linear infinite; }
+  @keyframes spin { to { transform: rotate(1turn); } }
+  .ring { position: absolute; border-radius: 50%; border: 1px dashed var(--line); animation: spin 60s linear infinite; }
+  .ring.r1 { width: 520px; height: 520px; } .ring.r2 { width: 640px; height: 640px; animation-direction: reverse; animation-duration: 90s; }
+  @media (max-width: 560px) { .ring.r1 { width: 400px; height: 400px; } .ring.r2 { display: none; } }
+  .chip { position: absolute; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 14px 10px 10px; border-radius: 18px;
+    background: color-mix(in srgb, var(--bg-2) 70%, transparent); border: 1px solid var(--line); backdrop-filter: blur(14px) saturate(1.5); -webkit-backdrop-filter: blur(14px) saturate(1.5);
+    box-shadow: 0 18px 40px -16px rgba(0,0,0,.5); font-size: 13px; color: var(--ink-2); font-weight: 600; white-space: nowrap; animation: bob 6s ease-in-out infinite; }
+  .chip strong { display: block; color: var(--ink); font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .chip .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #fff; }
+  .chip .ic svg { width: 20px; height: 20px; }
+  .chip.c1 { top: 12%; left: -2%; } .chip.c2 { top: 40%; right: -4%; animation-delay: -2s; } .chip.c3 { bottom: 14%; left: 2%; animation-delay: -4s; } .chip.c4 { bottom: 4%; right: 6%; animation-delay: -1s; }
+  @media (max-width: 560px) { .chip { transform: scale(.86); } .chip.c1 { left: -4%; } .chip.c2 { right: -6%; } .chip.c4 { display: none; } }
+  @keyframes bob { 50% { translate: 0 -10px; } }
+  .bg-pink { background: linear-gradient(135deg, #F472B6, #DB2777); } .bg-purple { background: linear-gradient(135deg, #A78BFA, #7C3AED); }
+  .bg-orange { background: linear-gradient(135deg, #FDBA74, #F97316); } .bg-teal { background: linear-gradient(135deg, #5EEAD4, #0D9488); }
+  .bg-blue { background: linear-gradient(135deg, #93C5FD, #2563EB); } .bg-green { background: linear-gradient(135deg, #86EFAC, #16A34A); }
+  .bar-mini { width: 74px; height: 6px; border-radius: 6px; background: var(--line); margin-top: 5px; overflow: hidden; }
+  .bar-mini i { display: block; height: 100%; width: 8%; border-radius: inherit; background: var(--grad); animation: fill 3s 1s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes fill { to { width: 38%; } }
 
-  /* ---------- Stats ---------- */
-  .stats { position: relative; z-index: 2; }
-  .stats-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 18px; border-radius: 28px;
-    background: var(--grad); box-shadow: var(--shadow);
-  }
-  @media (min-width: 820px) { .stats-grid { grid-template-columns: repeat(5, 1fr); padding: 22px; } }
-  .stat { background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .22); border-radius: 18px; padding: 16px; color: #fff; }
-  .stat b { display: block; font-size: clamp(24px, 3.2vw, 32px); font-weight: 800; line-height: 1.1; }
-  .stat span { font-size: 14px; opacity: .92; }
-  .stat:last-child { grid-column: 1 / -1; }
-  @media (min-width: 820px) { .stat:last-child { grid-column: auto; } }
-
-  /* ---------- Feature rows ---------- */
-  .feature { display: grid; gap: 36px; align-items: center; padding: 44px 0; }
-  @media (min-width: 900px) {
-    .feature { grid-template-columns: 1fr 1fr; gap: 64px; padding: 56px 0; }
-    .feature.flip .f-visual { order: 2; }
-  }
-  .f-visual { position: relative; display: grid; place-items: center; min-height: 460px; }
-  .f-visual .halo { position: absolute; width: 88%; aspect-ratio: 1; border-radius: 42% 58% 55% 45% / 50% 45% 55% 50%; opacity: .9; animation: morph 14s ease-in-out infinite; }
-  @keyframes morph { 50% { border-radius: 58% 42% 45% 55% / 45% 55% 45% 55%; transform: rotate(8deg); } }
-  .f-visual .phone { position: relative; width: 240px; }
-  .f-visual .phone.small { position: absolute; width: 170px; right: 4%; bottom: 0; transform: rotate(6deg); z-index: 2; }
-  .f-visual .phone.small.left { right: auto; left: 4%; transform: rotate(-6deg); }
-  @media (max-width: 480px) { .f-visual { min-height: 420px; } .f-visual .phone { width: 210px; } .f-visual .phone.small { width: 140px; right: 0; } .f-visual .phone.small.left { left: 0; } }
-  .f-text .num { font-weight: 800; font-size: 14px; letter-spacing: .1em; color: var(--muted); }
-  .f-icon { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; color: #fff; margin: 0 0 18px; box-shadow: var(--shadow-sm); }
-  .f-icon svg.i { width: 28px; height: 28px; }
-  .f-text h3 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; margin: 0 0 12px; }
-  .f-text > p { color: var(--ink-2); margin: 0 0 22px; font-size: 18px; }
-  .ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-  .ticks li { display: flex; gap: 12px; align-items: flex-start; }
-  .ticks li::before {
-    content: ""; flex: none; width: 24px; height: 24px; margin-top: 2px; border-radius: 8px; background-color: var(--accent, var(--pink));
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='8'/%3E%3C/svg%3E");
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.5l3.2 3.2L17 9'/%3E%3C/svg%3E");
-    background-size: 100%;
-  }
-  .c-dash { --accent: #EC4899; } .c-dash .halo, .c-dash .f-icon { background: linear-gradient(135deg, #FF5F6D, #EC4899 60%, #C026D3); }
-  .c-card { --accent: #6D5CF6; } .c-card .halo, .c-card .f-icon { background: linear-gradient(135deg, #8B7CFF, #6D4AE8); }
-  .c-ins { --accent: #2F86E0; } .c-ins .halo, .c-ins .f-icon { background: linear-gradient(135deg, #38BDF8, #2563EB); }
-  .c-exp { --accent: #2F9E6B; } .c-exp .halo, .c-exp .f-icon { background: linear-gradient(135deg, #4ADE80, #15925C); }
-  .c-gg { --accent: #F08A24; } .c-gg .halo, .c-gg .f-icon { background: linear-gradient(135deg, #FDBA4D, #F2711C); }
-  .c-todo { --accent: #D9A400; } .c-todo .halo, .c-todo .f-icon { background: linear-gradient(135deg, #FDE047, #EAB308); }
-  .c-vault { --accent: #8A5A2B; } .c-vault .halo, .c-vault .f-icon { background: linear-gradient(135deg, #C78D3D, #6B4421); }
-  .c-plan { --accent: #9333EA; } .c-plan .halo, .c-plan .f-icon { background: linear-gradient(135deg, #F472B6, #9333EA); }
-  .halo { filter: saturate(1.05); }
-  :root[data-theme="dark"] .halo { opacity: .55 !important; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .halo { opacity: .55 !important; } }
-
-  /* ---------- More grid ---------- */
-  .more { background: var(--bg-2); }
-  .more-grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
-  @media (min-width: 600px) { .more-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 980px) { .more-grid { grid-template-columns: repeat(4, 1fr); } }
-  .mini {
-    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow-sm);
-    transition: transform .25s, box-shadow .25s;
-  }
-  .mini:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
-  .mini .ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; margin-bottom: 14px; }
-  .mini h3 { font-size: 18px; font-weight: 800; margin: 0 0 6px; }
-  .mini p { margin: 0; color: var(--ink-2); font-size: 15px; }
-
-  /* ---------- Gallery ---------- */
-  .gallery { overflow: hidden; padding: 8px 0 24px; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-  .track { display: flex; gap: 22px; width: max-content; animation: slide 70s linear infinite; }
-  .gallery:hover .track { animation-play-state: paused; }
+  /* ---------- Marquee ---------- */
+  .marquee { overflow: hidden; border-block: 1px solid var(--line); padding: 18px 0; background: var(--surface); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+  .track { display: flex; gap: 46px; width: max-content; animation: slide 36s linear infinite; }
+  .track span { display: inline-flex; align-items: center; gap: 12px; font-weight: 800; font-size: clamp(18px, 2.4vw, 26px); letter-spacing: -.02em; white-space: nowrap; }
+  .track span::after { content: "✦"; color: var(--pink); font-size: .7em; margin-left: 34px; }
   @keyframes slide { to { transform: translateX(-50%); } }
-  .shot { width: 200px; flex: none; }
-  .shot .phone { position: relative; width: 100%; border-radius: 28px; padding: 6px; }
-  .shot .phone img { border-radius: 23px; }
-  .shot figcaption { text-align: center; font-weight: 700; font-size: 14px; margin-top: 12px; color: var(--ink-2); }
 
-  /* ---------- Privacy ---------- */
-  .privacy { background: #1A1210; color: #F7EEE6; overflow: hidden; }
-  .privacy .blob { opacity: .35; }
-  .privacy .section-head p { color: #D3C4B8; }
-  .priv-grid { position: relative; z-index: 1; display: grid; gap: 16px; grid-template-columns: 1fr; }
-  @media (min-width: 700px) { .priv-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1000px) { .priv-grid { grid-template-columns: repeat(3, 1fr); } }
-  .priv { padding: 24px; border-radius: var(--radius); background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); }
-  .priv .ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--grad); color: #fff; margin-bottom: 14px; }
-  .priv h3 { font-size: 19px; margin: 0 0 6px; font-weight: 800; }
-  .priv p { margin: 0; color: #CDBEB2; font-size: 15px; }
-  .privacy .eyebrow { color: #FF9BC4; }
+  /* ---------- Sections ---------- */
+  section { position: relative; }
+  .sec { padding: 110px 0; }
+  .kicker { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13px; color: var(--pink); padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--pink) 13%, transparent); }
+  h2 { font-size: clamp(34px, 5.4vw, 64px); line-height: 1.02; letter-spacing: -.04em; font-weight: 800; margin: 16px 0 0; }
+  .head { text-align: center; max-width: 760px; margin: 0 auto 60px; }
 
-  /* ---------- Money tips ---------- */
-  .tips { background: var(--grad-soft); }
-  .disclaimer {
-    display: flex; gap: 12px; align-items: flex-start; max-width: 860px; margin: 0 auto 40px; padding: 14px 18px; border-radius: 18px;
-    background: var(--surface); border: 1px dashed var(--gold); color: var(--ink-2); font-size: 15px;
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 60px; }
+  @media (min-width: 860px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+  .stat { padding: 24px 22px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); backdrop-filter: blur(10px); }
+  .stat b { display: block; font-size: clamp(38px, 5vw, 54px); font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat span { display: block; margin-top: 8px; color: var(--ink-2); font-weight: 700; }
+
+  /* Scroll story */
+  .story { display: grid; gap: 40px; }
+  @media (min-width: 960px) { .story { grid-template-columns: 1fr 1fr; gap: 60px; } }
+  .story-phone { display: none; }
+  @media (min-width: 960px) {
+    .story-phone { display: grid; place-items: center; position: sticky; top: 90px; height: calc(100vh - 110px); perspective: 1400px; }
+    .story-phone .phone { --rx: 0deg; --ry: 0deg; width: min(300px, 42vh); animation: none; }
+    .step .mini { display: none; }
   }
-  .disclaimer svg { color: var(--gold); margin-top: 2px; }
-  .tip-grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
-  @media (min-width: 640px) { .tip-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1000px) { .tip-grid { grid-template-columns: repeat(3, 1fr); } }
-  .tip {
-    position: relative; overflow: hidden; padding: 24px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm);
-    border: 1px solid var(--line);
-  }
-  .tip .big { font-size: 44px; font-weight: 800; line-height: 1; margin-bottom: 10px; background: var(--tg); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .tip h3 { font-size: 19px; font-weight: 800; margin: 0 0 8px; }
-  .tip p { margin: 0; color: var(--ink-2); font-size: 15px; }
-  .tip::after { content: ""; position: absolute; width: 140px; height: 140px; right: -50px; top: -50px; border-radius: 50%; background: var(--tg); opacity: .14; }
-  .tip .inapp { display: inline-block; margin-top: 12px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--bg-2); color: var(--ink-2); }
-  .tg1 { --tg: linear-gradient(135deg, #8B7CFF, #6D4AE8); } .tg2 { --tg: linear-gradient(135deg, #FF5F6D, #E11D48); }
-  .tg3 { --tg: linear-gradient(135deg, #4ADE80, #15925C); } .tg4 { --tg: linear-gradient(135deg, #38BDF8, #2563EB); }
-  .tg5 { --tg: linear-gradient(135deg, #FDBA4D, #F2711C); } .tg6 { --tg: linear-gradient(135deg, #F472B6, #9333EA); }
-  .tg7 { --tg: linear-gradient(135deg, #C78D3D, #8A5A2B); } .tg8 { --tg: linear-gradient(135deg, #2DD4BF, #0F766E); }
-  .tg9 { --tg: linear-gradient(135deg, #FB7185, #EC4899); }
-  .marquee { overflow: hidden; margin-top: 48px; border-radius: 999px; background: var(--grad); color: #fff; font-weight: 700; }
-  .marquee .row { display: flex; gap: 40px; width: max-content; padding: 14px 0; animation: slide 40s linear infinite; white-space: nowrap; }
-  .marquee span::before { content: "✦"; margin-right: 12px; opacity: .8; }
+  .dots { position: absolute; right: 0; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; gap: 10px; }
+  .dots i { width: 8px; height: 8px; border-radius: 8px; background: var(--line); transition: height .4s, background .4s; }
+  .dots i.on { height: 28px; background: var(--grad); }
+  .step { min-height: 78vh; display: flex; flex-direction: column; justify-content: center; padding: 20px 0; opacity: .35; transition: opacity .5s; }
+  .step.on { opacity: 1; }
+  @media (max-width: 959px) { .step { min-height: 0; opacity: 1; padding: 0 0 30px; } }
+  .step .num { font-weight: 800; font-size: 14px; color: var(--muted); letter-spacing: .04em; }
+  .step h3 { font-size: clamp(30px, 4.2vw, 50px); line-height: 1.04; letter-spacing: -.035em; font-weight: 800; margin: 14px 0 22px; }
+  .step .tag { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 800; font-size: 13px; padding: 7px 12px 7px 8px; border-radius: 999px; width: max-content; }
+  .step .tag svg { width: 17px; height: 17px; }
+  .bul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .bul li { display: flex; gap: 12px; align-items: center; font-size: 18px; font-weight: 700; color: var(--ink-2); }
+  .bul li::before { content: ""; width: 10px; height: 10px; border-radius: 4px; background: var(--grad); flex: none; transform: rotate(45deg); }
+  .mini { margin-top: 26px; width: min(270px, 78%); border-radius: 30px; overflow: hidden; border: 8px solid #15101f; box-shadow: var(--shadow); }
 
-  /* ---------- Pricing ---------- */
-  .price-grid { display: grid; gap: 18px; grid-template-columns: 1fr; max-width: 1000px; margin: 0 auto; }
-  @media (min-width: 860px) { .price-grid { grid-template-columns: repeat(3, 1fr); align-items: stretch; } }
-  .price { padding: 28px; border-radius: 28px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; }
-  .price h3 { font-size: 20px; font-weight: 800; margin: 0 0 6px; }
-  .price .amt { font-size: 44px; font-weight: 800; line-height: 1.1; margin: 8px 0 4px; }
-  .price .amt small { font-size: 16px; font-weight: 600; color: var(--muted); }
-  .price .sub { color: var(--ink-2); font-size: 15px; margin: 0 0 18px; }
-  .price .ticks { font-size: 15px; gap: 10px; }
-  .price.hot { background: linear-gradient(160deg, #0F3D2E, #14523D 60%, #0F3D2E); color: #FFF7E8; border: 2px solid #D4A845; transform: translateY(-6px); box-shadow: var(--shadow); --accent: #D4A845; }
-  .price.hot .amt { font-family: "Fraunces", Georgia, serif; color: #F3D27A; }
-  .price.hot .sub, .price.hot .amt small { color: #E8DCC2; }
-  .price .tagline { align-self: flex-start; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; background: #D4A845; color: #1B1206; margin-bottom: 12px; }
-  .c-trial { --accent: #EC4899; } .c-free { --accent: #8A7B70; }
+  /* Privacy */
+  .privacy-grid { display: grid; gap: 14px; grid-template-columns: repeat(2, 1fr); }
+  @media (min-width: 860px) { .privacy-grid { grid-template-columns: repeat(3, 1fr); } }
+  .tile { position: relative; padding: 26px 22px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); overflow: hidden; transition: transform .3s, border-color .3s; transform-style: preserve-3d; }
+  .tile::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), var(--pink), transparent 60%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; transition: opacity .3s; }
+  .tile:hover::before { opacity: 1; }
+  .tile .ic { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; color: #fff; margin-bottom: 18px; box-shadow: 0 10px 24px -10px rgba(0,0,0,.5); }
+  .tile .ic svg { width: 26px; height: 26px; }
+  .tile b { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+  .tile span { display: block; color: var(--muted); font-weight: 600; font-size: 14.5px; margin-top: 4px; }
+  .shield { position: relative; width: 150px; height: 150px; margin: 0 auto 30px; display: grid; place-items: center; }
+  .shield .core { width: 86px; height: 86px; border-radius: 28px; display: grid; place-items: center; background: var(--grad); color: #fff; box-shadow: 0 20px 50px -12px rgba(236,72,153,.7); z-index: 1; }
+  .shield .core svg { width: 42px; height: 42px; }
+  .shield i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--pink); opacity: 0; animation: wave 3s ease-out infinite; }
+  .shield i:nth-child(2) { animation-delay: 1s; } .shield i:nth-child(3) { animation-delay: 2s; }
+  @keyframes wave { 0% { transform: scale(.5); opacity: .8; } 100% { transform: scale(1.4); opacity: 0; } }
 
-  /* ---------- Languages ---------- */
-  .langs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 900px; margin: 0 auto; padding: 0; list-style: none; }
-  .langs li { padding: 10px 18px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-weight: 700; font-size: 18px; box-shadow: var(--shadow-sm); }
-  .langs li:nth-child(4n+1) { border-color: #F9A8D4; } .langs li:nth-child(4n+2) { border-color: #FDBA74; }
-  .langs li:nth-child(4n+3) { border-color: #C4B5FD; } .langs li:nth-child(4n+4) { border-color: #86EFAC; }
+  /* Laptop button (nav + hero): rotating gradient border, shine sweep, NEW tag */
+  @property --ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+  .btn-laptop { position: relative; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px; font-weight: 800; font-size: 14px; color: var(--ink); white-space: nowrap; isolation: isolate; background: color-mix(in srgb, var(--bg) 70%, transparent); transition: transform .2s; }
+  .btn-laptop::before { content: ""; position: absolute; inset: -2px; border-radius: inherit; z-index: -2; background: conic-gradient(from var(--ang), #3B82F6, #8B5CF6, #EC4899, #FF8A3D, #22D3EE, #3B82F6); animation: ang 3s linear infinite; }
+  .btn-laptop::after { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; background: var(--bg); background-image: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.18) 45%, transparent 60%); background-size: 250% 100%; animation: shine 3.2s ease-in-out infinite; }
+  @keyframes ang { to { --ang: 360deg; } }
+  @keyframes shine { 0% { background-position: 130% 0; } 60%,100% { background-position: -130% 0; } }
+  .btn-laptop:hover { transform: translateY(-2px) scale(1.02); }
+  .btn-laptop .lic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #3B82F6, #8B5CF6); box-shadow: 0 0 18px rgba(99,102,241,.7); }
+  .btn-laptop .lic svg { width: 16px; height: 16px; }
+  .new { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: #fff; padding: 3px 7px; border-radius: 999px; background: linear-gradient(90deg, #22C55E, #14B8A6); box-shadow: 0 0 12px rgba(34,197,94,.6); }
+  .btn-laptop.big { min-height: 60px; padding: 0 24px 0 14px; font-size: 17px; gap: 12px; }
+  .btn-laptop.big .lic { width: 38px; height: 38px; } .btn-laptop.big .lic svg { width: 20px; height: 20px; }
+  .btn-laptop small { display: block; font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+  .btn-laptop .txt { line-height: 1.15; text-align: left; }
+  @media (max-width: 559px) { .nav .btn-laptop { padding: 0; width: 44px; justify-content: center; } .nav .btn-laptop .lbl { display: none; }
+    .nav .btn-laptop .new { position: absolute; top: -7px; right: -10px; padding: 2px 5px; font-size: 9px; } .nav-end { gap: 6px; } .nav { gap: 10px; } }
+  .btn-smart .lic { background: linear-gradient(135deg, #22C55E, #14B8A6); box-shadow: 0 0 18px rgba(20,184,166,.7); }
+  .btn-smart::before { background: conic-gradient(from var(--ang), #22C55E, #14B8A6, #8B5CF6, #EC4899, #22C55E); }
+  .announce { display: inline-flex; align-items: center; gap: 10px; margin-left: 6px; padding: 6px 12px 6px 6px; border-radius: 999px; font-weight: 700; font-size: 13.5px; color: var(--ink); background: color-mix(in srgb, var(--blue) 14%, transparent); border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent); transition: transform .2s; }
+  .announce:hover { transform: translateX(3px); }
+  @media (max-width: 559px) { .announce { margin: 10px 0 0; } }
 
-  /* ---------- FAQ ---------- */
-  .faq { max-width: 820px; margin: 0 auto; display: grid; gap: 12px; }
-  .faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 4px 22px; box-shadow: var(--shadow-sm); }
-  .faq summary { cursor: pointer; list-style: none; font-weight: 700; font-size: 17px; padding: 16px 32px 16px 0; position: relative; }
-  .faq summary::-webkit-details-marker { display: none; }
-  .faq summary::after { content: "+"; position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border-radius: 50%; background: var(--grad); color: #fff; display: grid; place-items: center; font-size: 20px; line-height: 1; transition: transform .25s; }
-  .faq details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
-  .faq details p { margin: 0 0 18px; color: var(--ink-2); }
+  /* Laptop section: the main feature */
+  .usp { padding: 120px 0 110px; overflow: clip; }
+  .usp::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(60% 50% at 50% 35%, color-mix(in srgb, var(--blue) 22%, transparent), transparent 70%), radial-gradient(40% 40% at 80% 70%, color-mix(in srgb, var(--purple) 22%, transparent), transparent 70%); }
+  .usp .head { margin-bottom: 40px; }
+  .kicker-blue { color: #60A5FA; background: color-mix(in srgb, #3B82F6 16%, transparent); } [data-theme="light"] .kicker-blue { color: #1D4ED8; }
+  @media (max-width: 559px) { .uf { font-size: 14px; padding: 12px; gap: 10px; } .uf .ic { width: 34px; height: 34px; } }
+  .usp h2 { font-size: clamp(40px, 7vw, 92px); }
+  .usp .lux-line { font-size: clamp(22px, 3vw, 36px); margin: 20px 0 0; color: var(--ink); }
+  .bigduo { position: relative; width: min(1060px, 100%); margin: 0 auto; aspect-ratio: 16 / 10.4; }
+  .lap2 { position: absolute; left: 0; top: 6%; width: 80%; transform: perspective(1800px) rotateX(8deg); transform-origin: 50% 100%; }
+  .lap2 .lid { position: relative; aspect-ratio: 16 / 9; border-radius: 16px 16px 6px 6px; padding: 1.4%; background: linear-gradient(145deg, #3a3150, #0d0a14); box-shadow: var(--shadow), inset 0 0 0 1.5px rgba(255,255,255,.16); }
+  .lap2 .lid img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 8px; }
+  .lap2 .lid::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(120deg, rgba(255,255,255,.14), transparent 35%); }
+  .lap2 .base { height: clamp(10px, 1.6vw, 18px); margin: 0 -7%; border-radius: 0 0 22px 22px; background: linear-gradient(#e2dbec, #8b829e); box-shadow: 0 30px 50px -20px rgba(0,0,0,.6); }
+  .lap2 .base::before { content: ""; display: block; width: 16%; height: 40%; margin: 0 auto; border-radius: 0 0 8px 8px; background: rgba(0,0,0,.18); }
+  .ph2 { position: absolute; right: 0; bottom: 0; width: 21%; border-radius: clamp(16px, 2.6vw, 30px); padding: .8%; background: linear-gradient(145deg, #3a2f4d, #0b0812); box-shadow: var(--shadow), inset 0 0 0 1.5px rgba(255,255,255,.18); animation: float 6s ease-in-out infinite; }
+  .ph2 img { border-radius: clamp(12px, 2.2vw, 24px); }
+  .link-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .link-svg .arc { fill: none; stroke: url(#arcGrad); stroke-width: 4; stroke-dasharray: 10 14; animation: dash 1.2s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -48; } }
+  .bt { position: absolute; left: 83%; top: 2%; translate: -50% 0; width: clamp(48px, 6vw, 70px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #3B82F6, #8B5CF6); box-shadow: 0 0 0 0 rgba(59,130,246,.6), 0 0 40px rgba(99,102,241,.7); animation: btping 2.2s infinite; z-index: 2; }
+  .bt svg { width: 55%; height: 55%; }
+  @keyframes btping { 70% { box-shadow: 0 0 0 26px rgba(59,130,246,0), 0 0 40px rgba(99,102,241,.7); } 100% { box-shadow: 0 0 0 0 rgba(59,130,246,0), 0 0 40px rgba(99,102,241,.7); } }
+  .fchip { position: absolute; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 9px 13px 9px 9px; border-radius: 16px; font-weight: 800; font-size: clamp(11px, 1.3vw, 14px); white-space: nowrap; color: var(--ink);
+    background: color-mix(in srgb, var(--bg-2) 72%, transparent); border: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 16px 36px -16px rgba(0,0,0,.5); animation: bob 6s ease-in-out infinite; }
+  .fchip .ic { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; color: #fff; } .fchip .ic svg { width: 16px; height: 16px; }
+  .fchip.f1 { left: -2%; top: 14%; } .fchip.f2 { left: 6%; bottom: 6%; animation-delay: -2s; } .fchip.f3 { left: 40%; bottom: -3%; animation-delay: -4s; }
+  @media (max-width: 640px) { .fchip.f1 { left: 0; top: 0; } .fchip.f3 { display: none; } .fchip.f2 { left: 0; bottom: -4%; } }
+  .usp-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 70px; }
+  @media (min-width: 860px) { .usp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .uf { display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); font-weight: 800; font-size: 15.5px; line-height: 1.25; }
+  .uf .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #fff; flex: none; } .uf .ic svg { width: 20px; height: 20px; }
+  .flow { display: grid; gap: 14px; margin: 50px 0 0; padding: 0; list-style: none; counter-reset: f; }
+  @media (min-width: 860px) { .flow { grid-template-columns: repeat(3, 1fr); } }
+  .flow li { counter-increment: f; position: relative; padding: 22px 22px 22px 76px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); overflow-wrap: anywhere; }
+  .flow li::before { content: counter(f); position: absolute; left: 20px; top: 50%; translate: 0 -50%; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, #3B82F6, #8B5CF6); }
+  .flow b { display: block; font-size: 17px; font-weight: 800; } .flow span { color: var(--muted); font-weight: 600; font-size: 14px; }
+  .usp-cta { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 46px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .pills span { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; font-size: 13px; color: var(--ink-2); }
+  .pills span.hot { color: #fff; background: var(--grad); border: 0; }
 
-  /* ---------- Final CTA + footer ---------- */
-  .final { padding: 40px 0 88px; }
-  .final-card { position: relative; overflow: hidden; border-radius: 36px; background: var(--grad); color: #fff; padding: 56px 24px; text-align: center; box-shadow: var(--shadow); }
-  .final-card h2 { font-size: clamp(32px, 5.4vw, 56px); font-weight: 800; margin: 18px 0 12px; }
-  .final-card p { max-width: 560px; margin: 0 auto 28px; font-size: 18px; opacity: .95; }
-  .final-card img.logo { width: 84px; height: 84px; border-radius: 22px; margin: 0 auto; box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .45); }
-  .final-card .cta-row { justify-content: center; }
-  .final-card .btn-ghost { background: rgba(255, 255, 255, .16); color: #fff; border-color: rgba(255, 255, 255, .4); }
-  .final-card .ring { position: absolute; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .18); }
-  footer { border-top: 1px solid var(--line); padding: 36px 0 44px; color: var(--muted); font-size: 14px; }
-  footer .wrap { display: grid; gap: 18px; }
-  @media (min-width: 760px) { footer .wrap { grid-template-columns: 1fr auto; align-items: center; } }
-  footer nav { display: flex; flex-wrap: wrap; gap: 18px; font-weight: 600; }
-  footer nav a { text-decoration: none; color: var(--ink-2); }
-  footer nav a:hover { color: var(--pink); }
-  footer .fine { grid-column: 1 / -1; font-size: 12px; }
-
-  /* ---------- Reveal ---------- */
-  .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .7, .2, 1); }
-  .js .reveal.in { opacity: 1; transform: none; }
+  /* Smart Capture section: the main feature. One 8s loop: pay -> bank SMS -> FinPiece "Payment detected!" -> saved */
+  .sc { padding: 120px 0 110px; overflow: clip; }
+  .sc::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(55% 50% at 50% 35%, color-mix(in srgb, var(--teal) 22%, transparent), transparent 70%), radial-gradient(40% 40% at 15% 75%, color-mix(in srgb, var(--green) 16%, transparent), transparent 70%), radial-gradient(40% 40% at 85% 70%, color-mix(in srgb, var(--purple) 18%, transparent), transparent 70%); }
+  .sc .head { margin-bottom: 40px; }
+  .sc h2 { font-size: clamp(40px, 7vw, 92px); }
+  .sc .lux-line { font-size: clamp(22px, 3vw, 36px); margin: 20px 0 0; color: var(--ink); }
+  .kicker-teal { color: #2DD4BF; background: color-mix(in srgb, #14B8A6 16%, transparent); } [data-theme="light"] .kicker-teal { color: #0F766E; }
+  .grad-teal { color: var(--teal); }
+  @supports (-webkit-background-clip: text) { .grad-teal { background: linear-gradient(120deg, #22C55E, #14B8A6 45%, #8B5CF6); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shift 6s ease-in-out infinite alternate; } }
+  .capduo { --u: calc(min(290px, (min(980px, 100vw - 40px) - 70px) / 2) / 100 - .07px); position: relative; display: grid; grid-template-columns: minmax(0, 290px) minmax(70px, 1fr) minmax(0, 290px); align-items: center; justify-content: center; width: min(980px, 100%); margin: 0 auto; }
+  .cph { position: relative; aspect-ratio: 9 / 17; border-radius: clamp(22px, 4.4vw, 44px); padding: clamp(5px, 1vw, 10px); background: linear-gradient(145deg, #3a2f4d, #0b0812 60%, #2b2238); box-shadow: var(--shadow), inset 0 0 0 1.5px rgba(255,255,255,.18); }
+  .cph.a { animation: float 7s ease-in-out infinite; } .cph.b { animation: float 7s -3.5s ease-in-out infinite; }
+  .cscr { position: relative; height: 100%; border-radius: clamp(17px, 3.6vw, 35px); overflow: hidden; }
+  .cscr.pay { background: linear-gradient(170deg, #0f3d2e, #0b1f19 60%, #08110e); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: calc(3 * var(--u)); padding: calc(10 * var(--u)) calc(8 * var(--u)); }
+  .cscr .sb { position: absolute; top: calc(4 * var(--u)); left: calc(8 * var(--u)); right: calc(8 * var(--u)); display: flex; justify-content: space-between; font-size: calc(4.2 * var(--u)); font-weight: 700; opacity: .8; }
+  .tick { width: calc(34 * var(--u)); height: calc(34 * var(--u)); border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #4ADE80, #16A34A); box-shadow: 0 0 0 0 rgba(34,197,94,.55); animation: tickpop 8s infinite; }
+  .tick svg { width: 55%; height: 55%; stroke: #fff; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 30; animation: tickdraw 8s infinite; }
+  @keyframes tickpop { 0% { transform: scale(.3); opacity: 0; } 5% { transform: scale(1.12); opacity: 1; box-shadow: 0 0 0 0 rgba(34,197,94,.55); } 9% { transform: scale(1); box-shadow: 0 0 0 calc(9 * var(--u)) rgba(34,197,94,0); } 92% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+  @keyframes tickdraw { 0%, 4% { stroke-dashoffset: 30; } 11%, 100% { stroke-dashoffset: 0; } }
+  .pay .ok { font-size: calc(6.4 * var(--u)); font-weight: 800; margin-top: calc(3 * var(--u)); }
+  .pay .amt { font-size: calc(15 * var(--u)); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  .pay .to { font-size: calc(5 * var(--u)); font-weight: 600; opacity: .75; }
+  .pay .via { margin-top: calc(4 * var(--u)); font-size: calc(4.2 * var(--u)); font-weight: 700; padding: calc(2 * var(--u)) calc(4.5 * var(--u)); border-radius: 999px; background: rgba(255,255,255,.1); }
+  .notif { position: absolute; left: calc(4 * var(--u)); right: calc(4 * var(--u)); top: calc(9 * var(--u)); z-index: 3; display: flex; gap: calc(3 * var(--u)); align-items: flex-start; padding: calc(3.5 * var(--u)); border-radius: calc(5 * var(--u)); text-align: left; font-size: calc(3.9 * var(--u)); line-height: 1.3; font-weight: 600; color: #1f1a26; background: rgba(255,255,255,.96); box-shadow: 0 10px 30px -10px rgba(0,0,0,.55); }
+  .notif b { display: block; font-size: calc(4.3 * var(--u)); font-weight: 800; color: #0b0812; }
+  .notif .ni { width: calc(9 * var(--u)); height: calc(9 * var(--u)); border-radius: calc(2.6 * var(--u)); flex: none; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #60A5FA, #2563EB); }
+  .notif .ni svg { width: 60%; height: 60%; }
+  .notif img.ni { background: none; }
+  .notif .act { display: inline-block; margin-top: calc(2 * var(--u)); font-size: calc(3.8 * var(--u)); font-weight: 800; color: #0D9488; letter-spacing: .03em; }
+  .notif.sms { animation: smsin 8s infinite; }
+  @keyframes smsin { 0%, 13% { transform: translateY(-140%); opacity: 0; } 18%, 88% { transform: none; opacity: 1; } 95%, 100% { transform: translateY(-140%); opacity: 0; } }
+  .cscr.fp { background: #F6F0E8; }
+  .cscr.fp > img { width: 100%; height: 100%; object-fit: cover; object-position: top; animation: fpwake 8s infinite; }
+  @keyframes fpwake { 0%, 63% { filter: blur(6px) brightness(.55); transform: scale(1.04); } 69%, 100% { filter: none; transform: none; } }
+  .notif.fpn { animation: fpin 8s infinite; }
+  @keyframes fpin { 0%, 40% { transform: translateY(-140%); opacity: 0; } 45%, 59% { transform: none; opacity: 1; } 62% { transform: scale(.95); opacity: 1; } 66%, 100% { transform: translateY(-140%) scale(.95); opacity: 0; } }
+  .saved { position: absolute; left: 50%; bottom: calc(8 * var(--u)); z-index: 3; translate: -50% 0; display: flex; align-items: center; gap: calc(2.5 * var(--u)); padding: calc(3 * var(--u)) calc(5 * var(--u)); border-radius: 999px; white-space: nowrap; font-size: calc(4.4 * var(--u)); font-weight: 800; color: #fff; background: #16A34A; box-shadow: 0 10px 26px -8px rgba(22,163,74,.8); animation: savedin 8s infinite; }
+  .saved svg { width: calc(5 * var(--u)); height: calc(5 * var(--u)); stroke: #fff; stroke-width: 3; fill: none; }
+  @keyframes savedin { 0%, 72% { transform: translateY(160%); opacity: 0; } 77%, 92% { transform: none; opacity: 1; } 97%, 100% { transform: translateY(160%); opacity: 0; } }
+  .tapdot { position: absolute; z-index: 4; left: 50%; top: calc(21 * var(--u)); width: calc(12 * var(--u)); height: calc(12 * var(--u)); margin-left: calc(-6 * var(--u)); border-radius: 50%; background: rgba(13,148,136,.35); border: 2px solid rgba(13,148,136,.9); opacity: 0; animation: tap 8s infinite; }
+  @keyframes tap { 0%, 57% { opacity: 0; transform: scale(1.6); } 60% { opacity: 1; transform: scale(1); } 64% { opacity: 0; transform: scale(.7); } 100% { opacity: 0; } }
+  .cmid { position: relative; height: 100%; min-height: 160px; }
+  .cmid svg { position: absolute; left: -6%; width: 112%; top: 50%; height: 160px; translate: 0 -50%; overflow: visible; }
+  .cmid .arc { fill: none; stroke: url(#scGrad); stroke-width: 4; stroke-dasharray: 10 12; animation: dash 1.2s linear infinite; }
+  .bolt { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: clamp(46px, 6.4vw, 74px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; color: #fff; z-index: 2;
+    background: linear-gradient(135deg, #22C55E, #14B8A6 50%, #8B5CF6); box-shadow: 0 0 40px rgba(20,184,166,.7); animation: boltping 8s infinite; }
+  .bolt svg { width: 52%; height: 52%; fill: #fff; stroke: none; }
+  @keyframes boltping { 0%, 22% { box-shadow: 0 0 0 0 rgba(20,184,166,.6), 0 0 30px rgba(20,184,166,.5); transform: scale(1); } 32% { transform: scale(1.18); } 42% { box-shadow: 0 0 0 26px rgba(20,184,166,0), 0 0 50px rgba(20,184,166,.9); transform: scale(1); } 100% { box-shadow: 0 0 0 0 rgba(20,184,166,0), 0 0 30px rgba(20,184,166,.5); } }
+  .csteps { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 34px 0 0; padding: 0; list-style: none; }
+  .csteps li { display: flex; align-items: center; gap: 8px; padding: 9px 16px 9px 9px; border-radius: 999px; font-weight: 800; font-size: 14.5px; background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); animation: stepon 8s infinite; }
+  .csteps li i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 13px; color: #fff; background: linear-gradient(135deg, #22C55E, #14B8A6); }
+  .csteps li:nth-child(1) { --s: 0%; } .csteps li:nth-child(2) { animation-name: stepon2; } .csteps li:nth-child(3) { animation-name: stepon3; }
+  @keyframes stepon { 0%, 28% { color: var(--ink); border-color: #14B8A6; box-shadow: 0 0 0 3px color-mix(in srgb, #14B8A6 25%, transparent); } 33%, 100% { color: var(--ink-2); border-color: var(--line); box-shadow: none; } }
+  @keyframes stepon2 { 0%, 44% { color: var(--ink-2); border-color: var(--line); box-shadow: none; } 48%, 66% { color: var(--ink); border-color: #14B8A6; box-shadow: 0 0 0 3px color-mix(in srgb, #14B8A6 25%, transparent); } 70%, 100% { color: var(--ink-2); border-color: var(--line); box-shadow: none; } }
+  @keyframes stepon3 { 0%, 72% { color: var(--ink-2); border-color: var(--line); box-shadow: none; } 76%, 94% { color: var(--ink); border-color: #14B8A6; box-shadow: 0 0 0 3px color-mix(in srgb, #14B8A6 25%, transparent); } 98%, 100% { color: var(--ink-2); border-color: var(--line); box-shadow: none; } }
+  .cap-label { text-align: center; margin-top: 14px; font-weight: 700; font-size: 13.5px; color: var(--muted); display: grid; grid-template-columns: minmax(0, 290px) minmax(70px, 1fr) minmax(0, 290px); width: min(980px, 100%); margin-inline: auto; }
+  @media (max-width: 640px) { .capduo { --u: calc((100vw - 94px) / 200 - .07px); } .capduo, .cap-label { grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr); } .cmid { min-height: 120px; } .cmid svg { height: 120px; } .csteps li { font-size: 13px; } }
+  .sc .usp-grid .ic.bg-teal, .sc .flow li::before { background: linear-gradient(135deg, #22C55E, #14B8A6); }
+  .sc .fchip { position: static; animation: none; }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-    .js .reveal { opacity: 1; transform: none; }
+    .tick, .tick svg, .notif.sms, .cscr.fp > img, .saved, .csteps li, .bolt { animation: none !important; }
+    .tick svg { stroke-dashoffset: 0; } .notif.fpn, .tapdot { display: none; }
   }
 
-  /* ===== Laptop link (new) ===== */
-  .pill-laptop { display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 999px; font-weight: 800; font-size: 14px;
-    color: #fff; text-decoration: none; background: linear-gradient(120deg, #4F46E5, #7C3AED 55%, #0EA5E9); box-shadow: 0 6px 18px rgba(79,70,229,.35); white-space: nowrap; }
-  .pill-laptop .i { width: 17px; height: 17px; stroke: #fff; fill: none; }
-  .pill-laptop .new { font-size: 10px; letter-spacing: .06em; background: #fff; color: #7C3AED; border-radius: 999px; padding: 2px 6px; }
-  .pill-laptop:hover { transform: translateY(-1px); }
-  @media (max-width: 420px) { .pill-laptop .lbl { display: none; } }
-  .laptop-strip { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 12px 16px; border-radius: 18px; text-decoration: none; color: #fff;
-    background: linear-gradient(120deg, #4F46E5, #7C3AED 55%, #0EA5E9); box-shadow: 0 10px 28px rgba(79,70,229,.3); max-width: 520px; }
-  .laptop-strip .new { font-size: 11px; font-weight: 900; letter-spacing: .06em; background: #fff; color: #7C3AED; border-radius: 999px; padding: 3px 8px; flex: none; }
-  .laptop-strip .t { flex: 1; font-weight: 700; font-size: 15px; line-height: 1.35; }
-  .laptop-strip .i { width: 22px; height: 22px; stroke: #fff; fill: none; flex: none; }
-  .laptop { padding: 72px 0 24px; }
-  .laptop-card { position: relative; overflow: hidden; border-radius: 32px; padding: 40px 20px; color: #fff;
-    background: linear-gradient(135deg, #312E81, #4F46E5 40%, #7C3AED 70%, #0EA5E9); box-shadow: 0 24px 60px rgba(79,70,229,.35); }
-  @media (min-width: 720px) { .laptop-card { padding: 56px 48px; } }
-  .laptop-card::before, .laptop-card::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.08); pointer-events: none; }
-  .laptop-card::before { width: 420px; height: 420px; right: -160px; top: -200px; }
-  .laptop-card::after { width: 300px; height: 300px; left: -140px; bottom: -170px; }
-  .laptop-card > * { position: relative; }
-  .laptop-card .eyebrow { color: #C7D2FE; }
-  .laptop-card .eyebrow::before { background: #fff; }
-  .laptop-card h2 { font-size: clamp(30px, 5vw, 50px); font-weight: 800; margin: 12px 0 14px; color: #fff; }
-  .laptop-card .lead2 { color: #E0E7FF; font-size: 18px; max-width: 640px; margin: 0 auto; }
-  .lk-head { text-align: center; }
-  .lk-pic { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 34px 0 30px; }
-  .lk-dev { display: grid; place-items: center; width: 92px; height: 92px; border-radius: 26px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35); }
-  .lk-dev .i { width: 48px; height: 48px; stroke: #fff; fill: none; }
-  .lk-dev.big { width: 120px; }
-  .lk-dev.big .i { width: 64px; height: 64px; }
-  .lk-dots { display: flex; gap: 6px; }
-  .lk-dots i { width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: .5; animation: lkpulse 1.6s infinite; }
-  .lk-dots i:nth-child(2) { animation-delay: .2s; } .lk-dots i:nth-child(3) { animation-delay: .4s; }
-  @keyframes lkpulse { 50% { opacity: 1; transform: scale(1.3); } }
-  @media (prefers-reduced-motion: reduce) { .lk-dots i { animation: none; } }
-  .lk-bt { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 8px rgba(255,255,255,.18); }
-  .lk-bt .i { width: 26px; height: 26px; stroke: #4F46E5; stroke-width: 2.4; fill: none; }
-  @media (max-width: 480px) { .lk-dev { width: 70px; height: 70px; } .lk-dev.big { width: 88px; } .lk-dev .i, .lk-dev.big .i { width: 36px; height: 36px; } .lk-dots { display: none; } }
-  .lk-steps { list-style: none; padding: 0; margin: 0 0 32px; display: grid; gap: 14px; counter-reset: lk; }
-  @media (min-width: 760px) { .lk-steps { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1080px) { .lk-steps { grid-template-columns: repeat(4, 1fr); } }
-  .lk-steps li { counter-increment: lk; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); border-radius: 22px; padding: 20px; }
-  .lk-steps li::before { content: counter(lk); display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
-    background: #fff; color: #4F46E5; font-weight: 900; margin-bottom: 10px; }
-  .lk-steps .where { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #C7D2FE; }
-  .lk-steps .where .i { width: 15px; height: 15px; stroke: #C7D2FE; fill: none; }
-  .lk-steps h3 { margin: 6px 0; font-size: 18px; color: #fff; }
-  .lk-steps p { margin: 0; color: #E0E7FF; font-size: 15px; line-height: 1.5; }
-  .lk-cta { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center; }
-  .btn-laptop { display: inline-flex; align-items: center; gap: 10px; padding: 16px 26px; border-radius: 999px; background: #fff; color: #4F46E5;
-    font-weight: 900; font-size: 17px; text-decoration: none; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
-  .btn-laptop .i { width: 22px; height: 22px; stroke: #4F46E5; fill: none; }
-  .btn-laptop:hover { transform: translateY(-2px); }
-  .lk-note { text-align: center; color: #C7D2FE; font-size: 14px; margin: 18px auto 0; max-width: 640px; }
-  .lk-safe { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 22px; }
-  .lk-safe span { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.14); }
-  .lk-safe .i { width: 14px; height: 14px; stroke: #fff; fill: none; }
-  .lk-offline { display: flex; align-items: center; gap: 14px; max-width: 760px; margin: 26px auto 0; padding: 16px 20px; border-radius: 20px;
-    background: rgba(22,163,74,.22); border: 2px solid rgba(134,239,172,.7); color: #fff; font-size: 16px; line-height: 1.5; text-align: left; }
-  .lk-offline b { color: #BBF7D0; }
-  .lk-offline .ic { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #16A34A; }
-  .lk-offline .ic .i { width: 26px; height: 26px; stroke: #fff; fill: none; }
-  .laptop-strip b { color: #BBF7D0; }
+  /* Screen wall */
+  .wall { overflow: hidden; padding: 40px 0 70px; }
+  .wall-inner { transform: rotateX(18deg) rotateZ(-7deg) scale(1.12); transform-origin: center; display: grid; gap: 20px; }
+  .wall-row { display: flex; gap: 20px; width: max-content; animation: slide 60s linear infinite; }
+  .wall-row.rev { animation-direction: reverse; animation-duration: 70s; }
+  .wall-row img { width: 190px; aspect-ratio: 9 / 16; object-fit: cover; object-position: top; border-radius: 22px; border: 6px solid #15101f; box-shadow: 0 20px 40px -18px rgba(0,0,0,.6); }
+  @media (max-width: 560px) { .wall-row img { width: 140px; } }
+  .wall:hover .wall-row { animation-play-state: paused; }
+
+  /* Videos */
+  .vids { display: grid; gap: 14px; }
+  @media (min-width: 760px) { .vids { grid-template-columns: 1fr 1fr; } }
+  .vid { position: relative; display: flex; align-items: center; gap: 20px; padding: 26px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); transition: transform .3s; overflow: hidden; }
+  .vid:hover { transform: translateY(-4px); }
+  .vid .pl { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--grad); flex: none; box-shadow: 0 0 0 0 rgba(236,72,153,.5); animation: pulse 2.4s infinite; }
+  .vid .pl svg { width: 24px; height: 24px; fill: #fff; stroke: none; margin-left: 3px; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 18px rgba(236,72,153,0); } 100% { box-shadow: 0 0 0 0 rgba(236,72,153,0); } }
+  .vid b { display: block; font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
+  .vid span { color: var(--muted); font-weight: 600; font-size: 14.5px; }
+
+  /* Final */
+  .final { text-align: center; padding: 120px 0 110px; }
+  .final h2 { font-size: clamp(48px, 9vw, 120px); }
+  .final .cta { justify-content: center; }
+  .final img.logo { width: 84px; height: 84px; border-radius: 24px; margin: 0 auto 10px; box-shadow: 0 24px 60px -16px rgba(236,72,153,.7); animation: float 6s ease-in-out infinite; }
+  footer { border-top: 1px solid var(--line); padding: 30px 0 40px; color: var(--muted); font-size: 14px; font-weight: 600; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+  footer a:hover { color: var(--ink); }
+
+  /* Luxury statements */
+  :root { --gold-1: #F6E3B4; --gold-2: #D9A85B; --gold-3: #B07A2E; }
+  [data-theme="light"] { --gold-1: #C08A3A; --gold-2: #9A6420; --gold-3: #7A4C12; }
+  .lux { font-family: "Playfair Display", Georgia, "Times New Roman", serif; font-style: italic; font-weight: 800; letter-spacing: -.015em; }
+  .gold { color: var(--gold-2); }
+  @supports (-webkit-background-clip: text) {
+    .gold { background: linear-gradient(100deg, var(--gold-3), var(--gold-1) 45%, var(--gold-2) 60%, var(--gold-3)); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 7s ease-in-out infinite alternate; }
+  }
+  @keyframes sheen { to { background-position: 100% 0; } }
+  .quote-band { padding: 110px 0 90px; text-align: center; }
+  .ornament { display: flex; align-items: center; justify-content: center; gap: 14px; color: var(--gold-2); font-size: 14px; margin-bottom: 26px; }
+  .ornament::before, .ornament::after { content: ""; width: 70px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-2)); }
+  .ornament::after { transform: scaleX(-1); }
+  .quote { font-size: clamp(32px, 5.4vw, 70px); line-height: 1.1; max-width: 1020px; margin: 0 auto; color: var(--ink); text-wrap: balance; }
+  .quote-sub { margin: 24px auto 0; font-weight: 700; color: var(--muted); font-size: clamp(15px, 1.6vw, 18px); }
+  .step .lux-q { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.2; margin: 18px 0 4px; padding-left: 18px; border-left: 2px solid var(--gold-2); color: var(--ink); text-wrap: balance; }
+  .js .quote.rv { filter: blur(10px); transform: translateY(24px) scale(.98); transition: opacity 1.2s ease, transform 1.2s cubic-bezier(.2,.8,.2,1), filter 1.2s ease; }
+  .js .quote.rv.in { filter: none; transform: none; }
+
+  /* Reveal on scroll */
+  .js .rv { opacity: 0; transform: translateY(34px); transition: opacity .9s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0s); }
+  .js .rv.in { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+    .track, .wall-row { animation: none !important; }
+    .js .rv { opacity: 1; transform: none; }
+  }
 </style>
 </head>
-<body>
-
-<!-- Icon sprite -->
+<body id="top">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></symbol>
-    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 9h-5a3 3 0 0 0 0 6h5V9z"/></symbol>
-    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 15c1.6.7 2.6 2.4 3 5"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/></symbol>
-    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/></symbol>
-    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></symbol>
-    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
-    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
-    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
-    <symbol id="i-finger" viewBox="0 0 24 24"><path d="M12 11v3c0 2.5-.6 4.6-1.8 6.5"/><path d="M8.5 7.6A5 5 0 0 1 17 11v2c0 2-.3 3.9-.9 5.6"/><path d="M5 9.5A8 8 0 0 1 19.6 8.5M5.5 13.5c.3-1 .5-1.8.5-2.5 0-.8.2-1.5.5-2.2M8 12c0 2.9-.6 5.4-1.8 7.4M20 12.5c0 1.3-.1 2.6-.4 3.8"/></symbol>
-    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L20 3M16 7l3 3M14 9l2 2"/></symbol>
-    <symbol id="i-offline" viewBox="0 0 24 24"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2.2-1.7M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 10.7 5"/><circle cx="12" cy="20" r="1"/></symbol>
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
-    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/></symbol>
-    <symbol id="i-backup" viewBox="0 0 24 24"><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
-    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
-    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20l-2-4H4l-2 4z"/></symbol>
-    <symbol id="i-bt" viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></symbol>
-    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
-    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 7l9 6 9-6"/></symbol>
-    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.5z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+    <symbol id="i-offline" viewBox="0 0 24 24"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2.1-1.6M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11 4.6M12 20h.01"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.9 4.2A10 10 0 0 1 12 4c7 0 10 8 10 8a13 13 0 0 1-1.7 2.7M6.6 6.6A13 13 0 0 0 2 12s3 8 10 8a9.7 9.7 0 0 0 5.4-1.6M2 2l20 20M14.1 14.1a3 3 0 1 1-4.2-4.2"/></symbol>
+    <symbol id="i-user-x" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 20h20"/></symbol>
+    <symbol id="i-bt" viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-sms" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></symbol>
+    <symbol id="i-check-list" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
   </defs>
 </svg>
 
-<header class="nav" id="nav">
-  <div class="wrap">
-    <a class="brand" href="#top" aria-label="FinPiece home">
-      <img src="images/icon-192.png" alt="" width="38" height="38">
-      <span>FinPiece</span>
-    </a>
-    <nav class="nav-links" aria-label="Sections">
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="grid-bg" aria-hidden="true"></div>
+<div class="spot" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="FinPiece home"><img src="images/icon-64.png" alt="" width="34" height="34">FinPiece</a>
+    <nav class="links" aria-label="Sections">
+      <a href="#laptop">Laptop</a>
       <a href="#features">Features</a>
-      <a href="#videos">Videos</a>
       <a href="#privacy">Privacy</a>
-      <a href="#money-tips">Money tips</a>
-      <a href="#faq">FAQ</a>
+      <a href="#videos">Videos</a>
     </nav>
-    <div class="nav-right">
-      <a class="pill-laptop" href="#laptop" aria-label="New: FinPiece on your laptop"><svg class="i"><use href="#i-laptop"/></svg><span class="lbl">On your laptop</span><span class="new">NEW</span></a>
-      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch light or dark mode">
+    <div class="nav-end">
+      <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark look">
         <svg class="i moon"><use href="#i-moon"/></svg><svg class="i sun"><use href="#i-sun"/></svg>
       </button>
-      <a class="pill-soon" href="https://play.google.com/store/apps/details?id=com.finpiece.win" target="_blank" rel="noopener"><svg class="i" style="width:16px;height:16px;fill:#fff;stroke:none"><use href="#i-play"/></svg>Get the app</a>
+      <a class="btn-laptop btn-smart" href="#smart" aria-label="Smart Expense Capture (new)"><span class="lic"><svg class="i" style="fill:#fff;stroke:none"><use href="#i-bolt"/></svg></span><span class="lbl">Smart Capture</span><span class="new">NEW</span></a>
+      <a class="btn btn-primary btn-sm" href="https://play.google.com/store/apps/details?id=com.finpiece.win" target="_blank" rel="noopener"><svg class="i" style="fill:#fff;stroke:none;width:16px;height:16px"><use href="#i-play"/></svg>Get<span class="long">the app</span></a>
     </div>
   </div>
 </header>
 
-<main id="top">
-
-  <!-- ===== Hero ===== -->
+<main>
+  <!-- ================= HERO ================= -->
   <section class="hero">
-    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
     <div class="wrap hero-grid">
-      <div class="reveal">
-        <span class="badge-soon"><span class="dot"><svg class="i" style="width:14px;height:14px;fill:#fff;stroke:none"><use href="#i-play"/></svg></span>Now live on Google Play <span class="live" aria-hidden="true"></span></span>
-        <h1>Your money.<br><span class="grad-text">Only on</span> <span class="serif grad-text">your phone.</span></h1>
-        <p class="lead">FinPiece keeps your credit card bills, insurance premiums, daily expenses, money you lend, To-Dos and important documents in one beautiful app. It is 100% offline and encrypted, with no sign-up and no ads.</p>
-        <ul class="chips" aria-label="What FinPiece covers">
-          <li>Credit cards</li><li>Insurance</li><li>Expenses</li><li>Given-got</li><li>To-Do &amp; Doc Vault</li><li>Money plans</li>
+      <div>
+        <span class="live"><b><svg><use href="#i-play"/></svg></b>Live on Google Play <span class="ping" aria-hidden="true"></span></span><a class="announce" href="#smart"><span class="new">NEW</span>Paid? Log it in one tap &rarr;</a>
+        <h1><span class="line"><span>Your money.</span></span><span class="line"><span class="grad-text">Only on your phone.</span></span></h1>
+        <p class="rotator" aria-live="polite"><span>Track your</span><span class="word" id="rot">every payment</span></p>
+        <div class="cta">
+          <a class="btn btn-primary play" href="https://play.google.com/store/apps/details?id=com.finpiece.win" target="_blank" rel="noopener" aria-label="Get FinPiece on Google Play">
+            <svg><use href="#i-play"/></svg><span><small>GET IT ON</small><strong>Google Play</strong></span>
+          </a>
+          <a class="btn-laptop big" href="#laptop"><span class="lic"><svg class="i"><use href="#i-bt"/></svg></span><span class="txt">Use it on your laptop<small>Phone &harr; laptop over Bluetooth</small></span></a>
+        </div>
+        <ul class="ticks">
+          <li><svg class="i"><use href="#i-check"/></svg>Smart Capture</li>
+          <li><svg class="i"><use href="#i-check"/></svg>100% offline</li>
+          <li><svg class="i"><use href="#i-check"/></svg>No sign-up</li>
+          <li><svg class="i"><use href="#i-check"/></svg>No ads</li>
+          <li><svg class="i"><use href="#i-check"/></svg>13 languages</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Laptop over Bluetooth</li>
         </ul>
-        <div class="cta-row" id="launch">
-          <a class="play-soon" href="https://play.google.com/store/apps/details?id=com.finpiece.win" target="_blank" rel="noopener" aria-label="Get FinPiece on Google Play">
-            <svg class="i tri" style="fill:url(#triGrad);stroke:none"><use href="#i-play"/></svg>
-            <span><small>Get it on</small><strong>Google Play</strong></span>
-          </a>
-          <a class="btn-ghost" href="#videos">Watch how it works <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="stage" id="stage" aria-label="FinPiece app screens">
+        <div class="halo" aria-hidden="true"></div>
+        <div class="ring r1" aria-hidden="true"></div><div class="ring r2" aria-hidden="true"></div>
+        <div class="phone" id="heroPhone">
+          <div class="screen" id="heroScreen">
+            <img class="on" src="images/screens/04-dashboard.webp" alt="FinPiece home: ₹42,300 due across 2 items, card and policy reminders" width="540" height="960">
+            <img src="images/screens/quick-entry.webp" alt="Quick Entry: a payment from the bank SMS, ready to save in one tap" width="540" height="960" loading="lazy">
+            <img src="images/screens/06-cards.webp" alt="My cards: limits, outstanding and next due date" width="540" height="960" loading="lazy">
+            <img class="dark" src="images/screens/05-dashboard-dark.webp" alt="FinPiece home in dark mode" width="540" height="960" loading="lazy">
+            <img src="images/screens/07-insurance.webp" alt="My insurances: policies, premiums and total cover" width="540" height="960" loading="lazy">
+            <img src="images/screens/08-expenses.webp" alt="My expenses grouped by day" width="540" height="960" loading="lazy">
+          </div>
         </div>
-        <p class="android-note">For Android phones and tablets · Track. Plan. Prosper.</p>
-        <a class="laptop-strip" href="#laptop"><span class="new">NEW</span><span class="t">Use FinPiece on your laptop too, over Bluetooth. <b>100% offline</b>, no internet needed.</span><svg class="i"><use href="#i-laptop"/></svg></a>
-        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="triGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8A3D"/><stop offset=".5" stop-color="#EC4899"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs></svg>
-      </div>
-
-      <div class="phones reveal" aria-label="FinPiece app screens">
-        <div class="phone p2"><img src="images/06-cards.webp" alt="List of credit cards with limit, amount used and next due date" width="540" height="960"></div>
-        <div class="phone p3"><img src="images/19-fire-plan.webp" alt="FIRE plan showing the money needed to retire early" width="540" height="960"></div>
-        <div class="phone p1"><img src="images/04-dashboard.webp" alt="FinPiece dashboard with Notification dues for a card bill and an insurance premium" width="540" height="960"></div>
-        <div class="tag-float t1"><span class="ic"><svg class="i"><use href="#i-offline"/></svg></span>Works 100% offline</div>
-        <div class="tag-float t2"><span class="ic"><svg class="i"><use href="#i-bell"/></svg></span>Never miss a due date</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== Stats ===== -->
-  <section class="stats">
-    <div class="wrap">
-      <div class="stats-grid reveal">
-        <div class="stat"><b>100%</b><span>offline · no internet needed</span></div>
-        <div class="stat"><b>0</b><span>servers, accounts or ads</span></div>
-        <div class="stat"><b>13</b><span>languages, incl. 12 Indian</span></div>
-        <div class="stat"><b>2</b><span>screens · phone and laptop</span></div>
-        <div class="stat"><b>1</b><span>MPIN · no password, no email</span></div>
+        <div class="chip c1" aria-hidden="true"><span class="ic bg-pink"><svg class="i"><use href="#i-bell"/></svg></span><span><strong data-count="42300" data-prefix="₹">₹42,300</strong>due this week</span></div>
+        <div class="chip c2" aria-hidden="true"><span class="ic bg-teal"><svg class="i" style="fill:#fff;stroke:none"><use href="#i-bolt"/></svg></span><span><strong>Payment detected!</strong>&#8377;450 &middot; logged in 1 tap</span></div>
+        <div class="chip c3" aria-hidden="true"><span class="ic bg-blue"><svg class="i"><use href="#i-shield"/></svg></span><span><strong>Policy due</strong>in 6 days</span></div>
+        <div class="chip c4" aria-hidden="true"><span class="ic bg-green"><svg class="i"><use href="#i-lock"/></svg></span><span><strong>Encrypted</strong>never leaves phone</span></div>
       </div>
     </div>
   </section>
 
-  <!-- ===== Features ===== -->
-  <!-- ===== Laptop link (new) ===== -->
-  <section class="laptop" id="laptop">
+  <!-- ================= MARQUEE ================= -->
+  <div class="marquee" aria-hidden="true">
+    <div class="track">
+      <span>Smart Capture</span><span>Laptop link</span><span>Card bills</span><span>Card EMIs</span><span>Insurance</span><span>Expenses</span><span>Given &amp; got</span><span>Doc Vault</span><span>FIRE plan</span><span>PDF &amp; Excel</span>
+      <span>Smart Capture</span><span>Laptop link</span><span>Card bills</span><span>Card EMIs</span><span>Insurance</span><span>Expenses</span><span>Given &amp; got</span><span>Doc Vault</span><span>FIRE plan</span><span>PDF &amp; Excel</span>
+    </div>
+  </div>
+
+  <!-- ================= SMART CAPTURE: the main feature ================= -->
+  <section class="sc" id="smart">
     <div class="wrap">
-      <div class="laptop-card reveal">
-        <div class="lk-head">
-          <span class="eyebrow">New · Laptop link</span>
-          <h2>Your FinPiece, on the big screen</h2>
-          <p class="lead2">Connect your laptop to your phone over Bluetooth and use FinPiece in Chrome or Edge, with the same data: add, edit, open Doc Vault, export to PDF or Excel. No internet, no cloud, nothing saved on the laptop.</p>
+      <div class="head rv">
+        <span class="kicker kicker-teal"><svg class="i" style="width:16px;height:16px;fill:currentColor;stroke:none"><use href="#i-bolt"/></svg>New &middot; Smart Expense Capture</span>
+        <h2>You pay. <span class="grad-teal">One tap. Logged.</span></h2>
+        <p class="lux lux-line">Spent &#8377;450 somewhere&hellip; <span class="gold">and forgot where? Not any more.</span></p>
+      </div>
+
+      <div class="capduo rv" aria-label="You pay with a UPI app, your bank's debit SMS arrives, FinPiece shows Payment detected, one tap and the expense is saved">
+        <div class="cph a">
+          <div class="cscr pay" aria-hidden="true">
+            <div class="sb"><span>12:41</span><span>5G &#9646;</span></div>
+            <div class="notif sms"><span class="ni"><svg class="i"><use href="#i-sms"/></svg></span><span><b>Your bank</b>&#8377;450.00 debited from a/c XX1234 to FRESH MART via UPI</span></div>
+            <span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="ok">Payment successful</span>
+            <span class="amt">&#8377;450</span>
+            <span class="to">to FRESH MART</span>
+            <span class="via">Any UPI app &middot; card &middot; bank</span>
+          </div>
         </div>
-        <div class="lk-offline">
-          <span class="ic"><svg class="i"><use href="#i-offline"/></svg></span>
-          <span><b>By the way, this is completely offline.</b> No internet, no Wi-Fi, no cloud, no FinPiece server. Your data moves only between your own phone and laptop, over Bluetooth, encrypted. Switch off the internet and try it.</span>
+        <div class="cmid" aria-hidden="true">
+          <svg viewBox="0 0 200 160" preserveAspectRatio="none">
+            <defs><linearGradient id="scGrad" x1="0" x2="1"><stop offset="0" stop-color="#22C55E"/><stop offset=".5" stop-color="#14B8A6"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs>
+            <path id="scP" class="arc" d="M0 80 C60 0, 140 0, 200 80"/>
+            <circle r="7" fill="#fff"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.2;.38;1" calcMode="linear"><mpath href="#scP"/></animateMotion></circle>
+            <circle r="5" fill="#2DD4BF"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.24;.4;1" calcMode="linear"><mpath href="#scP"/></animateMotion></circle>
+            <circle r="5" fill="#A78BFA"><animateMotion dur="8s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.28;.42;1" calcMode="linear"><mpath href="#scP"/></animateMotion></circle>
+          </svg>
+          <span class="bolt"><svg><use href="#i-bolt"/></svg></span>
         </div>
-        <div class="lk-pic" aria-hidden="true">
-          <div class="lk-dev"><svg class="i"><use href="#i-phone"/></svg></div>
-          <div class="lk-dots"><i></i><i></i><i></i></div>
-          <div class="lk-bt"><svg class="i"><use href="#i-bt"/></svg></div>
-          <div class="lk-dots"><i></i><i></i><i></i></div>
-          <div class="lk-dev big"><svg class="i"><use href="#i-laptop"/></svg></div>
+        <div class="cph b">
+          <div class="cscr fp">
+            <img src="images/screens/quick-entry.webp" alt="FinPiece Quick Entry: the amount and payee from the bank SMS are filled in, choose how you paid and save" width="540" height="960" loading="lazy">
+            <div class="notif fpn" aria-hidden="true"><img class="ni" src="images/icon-64.png" alt="" width="64" height="64"><span><b>Payment detected!</b>Paid &#8377;450 to FRESH MART?<span class="act">ADD EXPENSE</span></span></div>
+            <span class="tapdot" aria-hidden="true"></span>
+            <span class="saved" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>&#8377;450 saved</span>
+          </div>
         </div>
-        <ol class="lk-steps">
-          <li><span class="where"><svg class="i"><use href="#i-phone"/></svg>On your phone</span><h3>Tap Start</h3><p>Open FinPiece › My account › <b>Connect laptop</b> and tap <b>Start</b>. Keep that screen open.</p></li>
-          <li><span class="where"><svg class="i"><use href="#i-laptop"/></svg>On your laptop</span><h3>Open FinPiece</h3><p>Turn on Bluetooth and open <b>finpiece.github.io/app</b> in Chrome or Edge.</p></li>
-          <li><span class="where"><svg class="i"><use href="#i-laptop"/></svg>On your laptop</span><h3>Pick your phone</h3><p>Click <b>Connect phone</b> and choose FinPiece from the list.</p></li>
-          <li><span class="where"><svg class="i"><use href="#i-lock"/></svg>First time only</span><h3>Match the code</h3><p>Both screens show the same 6-digit code. Confirm on both, and you&rsquo;re in.</p></li>
-        </ol>
-        <div class="lk-cta">
-          <a class="btn-laptop" href="/app/"><svg class="i"><use href="#i-laptop"/></svg>Open FinPiece on this laptop</a>
-        </div>
-        <div class="lk-safe">
-          <span><svg class="i"><use href="#i-lock"/></svg>Encrypted end to end</span>
-          <span><svg class="i"><use href="#i-offline"/></svg>100% offline</span>
-          <span><svg class="i"><use href="#i-phone"/></svg>Your phone asks every time</span>
-          <span><svg class="i"><use href="#i-shield"/></svg>Doc Vault opens only with your MPIN</span>
-        </div>
-        <p class="lk-note">The laptop needs internet only the very first time, to open this page. After that FinPiece opens on the laptop with no internet at all.<br>Coming soon in the Google Play app: in testing now. Needs a laptop with Bluetooth and Chrome or Edge (Windows, Mac, ChromeOS or Linux).</p>
+      </div>
+      <div class="cap-label" aria-hidden="true"><span>Your payment app</span><span></span><span>FinPiece</span></div>
+      <ol class="csteps" aria-label="How it works"><li><i>1</i>Pay as usual</li><li><i>2</i>Tap &ldquo;Payment detected!&rdquo;</li><li><i>3</i>Saved</li></ol>
+
+      <div class="usp-grid">
+        <div class="uf rv"><span class="ic bg-teal"><svg class="i"><use href="#i-sms"/></svg></span>Reads bank debit alerts</div>
+        <div class="uf rv" style="--d:.05s"><span class="ic bg-purple"><svg class="i"><use href="#i-bell"/></svg></span>&ldquo;Did you just pay?&rdquo; after UPI apps</div>
+        <div class="uf rv" style="--d:.1s"><span class="ic bg-pink"><svg class="i"><use href="#i-card"/></svg></span>Card buys go to the right card</div>
+        <div class="uf rv" style="--d:.15s"><span class="ic bg-orange"><svg class="i"><use href="#i-check-list"/></svg></span>Missed one? Unlogged list</div>
+        <div class="uf rv"><span class="ic bg-blue"><svg class="i" style="fill:currentColor;stroke:none"><use href="#i-bolt"/></svg></span>Quick Settings tile</div>
+        <div class="uf rv" style="--d:.05s"><span class="ic bg-green"><svg class="i"><use href="#i-lock"/></svg></span>Rest of the app stays locked</div>
+        <div class="uf rv" style="--d:.1s"><span class="ic bg-teal"><svg class="i"><use href="#i-eye-off"/></svg></span>Never opens your SMS inbox</div>
+        <div class="uf rv" style="--d:.15s"><span class="ic bg-purple"><svg class="i"><use href="#i-offline"/></svg></span>All on your phone, offline</div>
+      </div>
+
+      <div class="usp-cta rv">
+        <div class="pills"><span class="hot">Turn on: My account &rsaquo; Smart Expense Capture</span><span>Android phone</span><span>Off until you turn it on</span></div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="features">
+  <!-- ================= LAPTOP: the second big feature ================= -->
+  <section class="usp" id="laptop">
     <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">Everything in one place</span>
-        <h2>One app for <span class="grad-text">every piece</span> of your money</h2>
-        <p>Cards, bills, insurance, expenses, people, tasks, documents and plans. Each part is colourful, simple and built for Indian users.</p>
+      <div class="head rv">
+        <span class="kicker kicker-blue"><svg class="i" style="width:16px;height:16px"><use href="#i-bt"/></svg>Phone &harr; laptop over Bluetooth</span>
+        <h2>Your phone. <span class="grad-text">On the big screen.</span></h2>
+        <p class="lux lux-line">Your phone stays the vault. <span class="gold">Your laptop becomes the window.</span></p>
       </div>
 
-      <!-- 1 Dashboard -->
-      <article class="feature c-dash">
-        <div class="f-visual reveal"><div class="halo"></div>
-          <div class="phone"><img loading="lazy" src="images/04-dashboard.webp" alt="Dashboard with Notification dues and colourful tiles" width="540" height="960"></div>
-          <div class="phone small"><img loading="lazy" src="images/05-dashboard-dark.webp" alt="Dashboard in dark mode" width="540" height="960"></div>
+      <div class="bigduo rv" aria-label="FinPiece on a laptop, connected to the phone over Bluetooth">
+        <div class="lap2">
+          <div class="lid"><img src="images/screens/laptop-dashboard.webp" alt="FinPiece on a laptop, connected to the phone: what is due, card balance, spending and upcoming payments on one big dashboard" width="1280" height="800" loading="lazy"></div>
+          <div class="base"></div>
         </div>
-        <div class="f-text reveal">
-          <div class="f-icon"><svg class="i"><use href="#i-bell"/></svg></div>
-          <span class="num">01 · DASHBOARD</span>
-          <h3>See what's due, the moment you open it</h3>
-          <p>A glowing <b>Notification dues</b> panel lists every card bill and insurance premium due right now, with a ringing bell, until it is paid.</p>
-          <ul class="ticks">
-            <li>Colourful tiles with the key figure for each part of your money</li>
-            <li>Tap a tile to open it full width; expand or collapse all</li>
-            <li>Light and dark mode with one tap, and your choice is remembered</li>
-          </ul>
-        </div>
-      </article>
-
-      <!-- 2 Cards -->
-      <article class="feature flip c-card">
-        <div class="f-visual reveal"><div class="halo"></div>
-          <div class="phone"><img loading="lazy" src="images/06b-card-details.webp" alt="Card details with the next payment due and progress" width="540" height="960"></div>
-          <div class="phone small left"><img loading="lazy" src="images/06c-payment-log.webp" alt="Payment log with each part-payment and its date" width="540" height="960"></div>
-        </div>
-        <div class="f-text reveal">
-          <div class="f-icon"><svg class="i"><use href="#i-card"/></svg></div>
-          <span class="num">02 · CREDIT CARDS</span>
-          <h3>Credit card bills, under control</h3>
-          <p>Add a card with just a nickname, the bank and the last 4 digits, never the full card number. Then log bills and payments as they happen.</p>
-          <ul class="ticks">
-            <li>Every payment saved with the date paid, the portal or app, and the reference ID</li>
-            <li>Set a utilization limit and earn a <b>monthly win</b> when you stay under it</li>
-            <li>See your credit use on a 12-month trend chart</li>
-            <li>Reminders before each due date until the bill is paid</li>
-          </ul>
-        </div>
-      </article>
-
-      <!-- 3 Insurance -->
-      <article class="feature c-ins">
-        <div class="f-visual reveal"><div class="halo"></div>
-          <div class="phone"><img loading="lazy" src="images/07-insurance.webp" alt="Insurance policies with renewal countdowns and total cover" width="540" height="960"></div>
-        </div>
-        <div class="f-text reveal">
-          <div class="f-icon"><svg class="i"><use href="#i-shield"/></svg></div>
-          <span class="num">03 · INSURANCE</span>
-          <h3>No policy ever lapses again</h3>
-          <p>Life, term, health, motor and home policies in one place, with a renewal countdown, total cover and yearly premium at a glance.</p>
-          <ul class="ticks">
-            <li>Mark a premium paid, and the policy moves on to its next renewal</li>
-            <li>Premium history with the date, portal and reference ID</li>
-            <li>A renewal reminder for every policy, even two of the same type</li>
-          </ul>
-        </div>
-      </article>
-
-      <!-- 4 Expenses -->
-      <article class="feature flip c-exp">
-        <div class="f-visual reveal"><div class="halo"></div>
-          <div class="phone"><img loading="lazy" src="images/08-expenses.webp" alt="Expenses grouped by day with time, amount and category" width="540" height="960"></div>
-          <div class="phone small left"><img loading="lazy" src="images/04b-trend.webp" alt="Spending and utilization trend chart" width="540" height="960"></div>
-        </div>
-        <div class="f-text reveal">
-          <div class="f-icon"><svg class="i"><use href="#i-wallet"/></svg></div>
-          <span class="num">04 · MY EXPENSES</span>
-          <h3>Know where every rupee goes</h3>
-          <p>Add a spend in seconds with ready-made categories or your own. FinPiece shows today, this week and this month, plus your top categories.</p>
-          <ul class="ticks">
-            <li>Each expense shows its time and category, grouped by day</li>
-            <li>Filter by date, amount and category</li>
-            <li>A colourful PDF with day totals and graphs by day and month</li>
-          </ul>
-        </div>
-      </article>
-
-      <!-- 5 Given-got -->
-      <article class="feature c-gg">
-        <div class="f-visual reveal"><div class="halo"></div>
-          <div class="phone"><img loading="lazy" src="images/09b-given-got-person.webp" alt="Given-got page for one person with a running balance" width="540" height="960"></div>
-          <div class="phone small"><img loading="lazy" src="images/09c-given-got-whatsapp.webp" alt="WhatsApp message preview for a Given-got entry" width="540" height="960"></div>
-        </div>
-        <div class="f-text reveal">
-          <div class="f-icon"><svg class="i"><use href="#i-users"/></svg></div>
-          <span class="num">05 · GIVEN-GOT</span>
-          <h3>Money you lend or borrow, remembered</h3>
-          <p>Keep a running balance with every person, so you always know who owes whom.</p>
-          <ul class="ticks">
-            <li>Pick a person from your contacts. FinPiece only gets that one name and number</li>
-            <li>Share an entry and the balance on WhatsApp in one tap</li>
-            <li>Save a person's full statement as a colourful PDF</li>
-            <li>Filter and sort; settled people stay out of the way</li>
-          </ul>
-        </div>
-      </article>
-
-      <!-- 6 To-Do -->
-      <article class="feature flip c-todo">
-        <div class="f-visual reveal"><div class="halo"></div>
-          <div class="phone"><img loading="lazy" src="images/10-todo.webp" alt="To-Do notebook page with tasks in sections" width="540" height="960"></div>
-        </div>
-        <div class="f-text reveal">
-          <div class="f-icon"><svg class="i"><use href="#i-check"/></svg></div>
-          <span class="num">06 · TO-DO</span>
-          <h3>A notebook page for money tasks</h3>
-          <p>Tap any line to write a task, add a short note and a reminder. Then tick it off when it's done.</p>
-          <ul class="ticks">
-            <li>Your own sections, like Home and Office</li>
-            <li>Reminders that say what is due: "TO-DO: Pay school fees"</li>
-          </ul>
-        </div>
-      </article>
-
-      <!-- 7 Doc Vault -->
-      <article class="feature c-vault">
-        <div class="f-visual reveal"><div class="halo"></div>
-          <div class="phone"><img loading="lazy" src="images/13-doc-vault.webp" alt="Doc Vault with encrypted notes and files" width="540" height="960"></div>
-          <div class="phone small"><img loading="lazy" src="images/12-doc-vault-unlock.webp" alt="Doc Vault asking for fingerprint or MPIN to unlock" width="540" height="960"></div>
-        </div>
-        <div class="f-text reveal">
-          <div class="f-icon"><svg class="i"><use href="#i-lock"/></svg></div>
-          <span class="num">07 · DOC VAULT</span>
-          <h3>Your papers, locked away</h3>
-          <p>Keep policy papers, bills, IDs and warranties as PDF, Word, Excel or photos, up to 10 MB each.</p>
-          <ul class="ticks">
-            <li>Encrypted on your phone and hidden from your gallery and Files app</li>
-            <li>Opens only with your fingerprint, face unlock or MPIN, every time</li>
-            <li>Search, filter and sort; open or share a file when you need it</li>
-          </ul>
-        </div>
-      </article>
-
-      <!-- 8 Plans -->
-      <article class="feature flip c-plan">
-        <div class="f-visual reveal"><div class="halo"></div>
-          <div class="phone"><img loading="lazy" src="images/16-health-check.webp" alt="Your Financial Health Check" width="540" height="960"></div>
-          <div class="phone small left"><img loading="lazy" src="images/20-car-plan.webp" alt="Car plan checked against the 20/4/15 rule" width="540" height="960"></div>
-        </div>
-        <div class="f-text reveal">
-          <div class="f-icon"><svg class="i"><use href="#i-chart"/></svg></div>
-          <span class="num">08 · MY FIN STRATEGIES</span>
-          <h3>Plan big money moves with confidence</h3>
-          <p>Simple, guided plans, with an (i) on every field that explains it in plain words.</p>
-          <ul class="ticks">
-            <li><b>Financial Health Check:</b> emergency fund, cover and safe EMI limits in four steps</li>
-            <li><b>50/30/20 budget</b> with easy sliders</li>
-            <li><b>FIRE plan:</b> how much you need to retire early, and the monthly SIP to get there</li>
-            <li><b>Car plan</b> and <b>Rent vs buy</b> before you sign anything</li>
-          </ul>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <!-- ===== And more ===== -->
-  <section class="section more">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">And there's more</span>
-        <h2>Small things that make a <span class="grad-text">big difference</span></h2>
+        <svg class="link-svg" viewBox="0 0 1600 1040" aria-hidden="true">
+          <defs><linearGradient id="arcGrad" x1="0" x2="1"><stop offset="0" stop-color="#EC4899"/><stop offset=".5" stop-color="#8B5CF6"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs>
+          <path id="arcP" class="arc" d="M1110 230 C1180 40, 1380 20, 1440 520"/>
+          <circle r="9" fill="#fff"><animateMotion dur="2.4s" repeatCount="indefinite" rotate="auto"><mpath href="#arcP"/></animateMotion></circle>
+          <circle r="7" fill="#60A5FA"><animateMotion dur="2.4s" begin="-.8s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#arcP"/></animateMotion></circle>
+          <circle r="7" fill="#F472B6"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite"><mpath href="#arcP"/></animateMotion></circle>
+        </svg>
+        <span class="bt" aria-hidden="true"><svg class="i"><use href="#i-bt"/></svg></span>
+        <div class="ph2"><img src="images/screens/connect-laptop.webp" alt="Connect laptop screen on the phone" width="540" height="960" loading="lazy"></div>
+        <div class="fchip f1" aria-hidden="true"><span class="ic bg-green"><svg class="i"><use href="#i-offline"/></svg></span>No internet</div>
+        <div class="fchip f2" aria-hidden="true"><span class="ic bg-purple"><svg class="i"><use href="#i-lock"/></svg></span>Encrypted link</div>
+        <div class="fchip f3" aria-hidden="true"><span class="ic bg-orange"><svg class="i"><use href="#i-sync"/></svg></span>Live two-way sync</div>
       </div>
-      <div class="more-grid">
-        <div class="mini reveal"><div class="ic" style="background:linear-gradient(135deg,#FF8A3D,#EC4899)"><svg class="i"><use href="#i-backup"/></svg></div><h3>Backup &amp; new phone</h3><p>One encrypted backup file of everything. Only your recovery key opens it, and FinPiece reminds you to keep it fresh.</p></div>
-        <div class="mini reveal"><div class="ic" style="background:linear-gradient(135deg,#38BDF8,#2563EB)"><svg class="i"><use href="#i-bell"/></svg></div><h3>Smart reminders</h3><p>Clear titles like "CC Bill Due" and "Health Insurance Due". You choose when and how often.</p></div>
-        <div class="mini reveal"><div class="ic" style="background:linear-gradient(135deg,#4ADE80,#15925C)"><svg class="i"><use href="#i-download"/></svg></div><h3>PDF export</h3><p>Pick the sections you want, even Doc Vault files, and get one modern, colourful PDF.</p></div>
-        <div class="mini reveal"><div class="ic" style="background:linear-gradient(135deg,#F472B6,#9333EA)"><svg class="i"><use href="#i-globe"/></svg></div><h3>13 languages</h3><p>English and 12 Indian languages, from Hindi and Marathi to Tamil and Urdu.</p></div>
-        <div class="mini reveal"><div class="ic" style="background:linear-gradient(135deg,#C78D3D,#6B4421)"><svg class="i"><use href="#i-finger"/></svg></div><h3>Fingerprint login</h3><p>Fingerprint, face unlock or MPIN. You choose when FinPiece asks again after you leave it.</p></div>
-        <div class="mini reveal"><div class="ic" style="background:linear-gradient(135deg,#FDBA4D,#F2711C)"><svg class="i"><use href="#i-key"/></svg></div><h3>Recovery key</h3><p>Forgot your MPIN? Your personal recovery key resets it without losing anything.</p></div>
-        <div class="mini reveal"><div class="ic" style="background:linear-gradient(135deg,#6366F1,#312E81)"><svg class="i"><use href="#i-moon"/></svg></div><h3>Dark mode</h3><p>Easy on the eyes at night. Switch with the moon / sun button on every main page.</p></div>
-        <div class="mini reveal"><div class="ic" style="background:linear-gradient(135deg,#FB7185,#BE123C)"><svg class="i"><use href="#i-trash"/></svg></div><h3>You're in charge</h3><p>Delete all your data from inside the app at any time. It's your phone and your data.</p></div>
+
+      <div class="usp-grid">
+        <div class="uf rv"><span class="ic bg-blue"><svg class="i"><use href="#i-sync"/></svg></span>Edit on either screen</div>
+        <div class="uf rv" style="--d:.05s"><span class="ic bg-purple"><svg class="i"><use href="#i-bt"/></svg></span>Bluetooth, not internet</div>
+        <div class="uf rv" style="--d:.1s"><span class="ic bg-pink"><svg class="i"><use href="#i-hash"/></svg></span>6-digit pairing code</div>
+        <div class="uf rv" style="--d:.15s"><span class="ic bg-teal"><svg class="i"><use href="#i-check"/></svg></span>Phone approves every time</div>
+        <div class="uf rv"><span class="ic bg-orange"><svg class="i"><use href="#i-undo"/></svg></span>Undo any laptop change</div>
+        <div class="uf rv" style="--d:.05s"><span class="ic bg-green"><svg class="i"><use href="#i-shield"/></svg></span>Nothing saved on laptop</div>
+        <div class="uf rv" style="--d:.1s"><span class="ic bg-blue"><svg class="i"><use href="#i-offline"/></svg></span>Offline after first visit</div>
+        <div class="uf rv" style="--d:.15s"><span class="ic bg-purple"><svg class="i"><use href="#i-chart"/></svg></span>Big-screen dashboard</div>
+      </div>
+
+      <ol class="flow">
+        <li class="rv"><b>Phone: tap Start</b><span>My account &rsaquo; Connect laptop</span></li>
+        <li class="rv" style="--d:.08s"><b>Laptop: Connect phone</b><span>finpiece.github.io/app</span></li>
+        <li class="rv" style="--d:.16s"><b>Match the code</b><span>First time only</span></li>
+      </ol>
+
+      <div class="usp-cta rv">
+        <a class="btn-laptop big" href="/app/"><span class="lic"><svg class="i"><use href="#i-laptop"/></svg></span><span class="txt">Open FinPiece on this laptop<small>Chrome or Edge &middot; Bluetooth on</small></span></a>
+        <div class="pills"><span class="hot">In the app now</span><span>Android phone</span><span>Windows &middot; Mac &middot; Linux</span></div>
       </div>
     </div>
   </section>
 
-  <!-- ===== Gallery ===== -->
-  <section class="section" style="padding-bottom:56px">
+  <!-- ================= STATEMENT 1: card bills ================= -->
+  <section class="quote-band" aria-label="Card bills">
     <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">A peek inside</span>
-        <h2>Made to be <span class="grad-text">a joy to use</span></h2>
-        <p>Real screens from the app. Hover to pause.</p>
-      </div>
+      <div class="ornament rv" aria-hidden="true">✦</div>
+      <p class="quote lux rv">Paid this month&rsquo;s card bill&hellip; <span class="gold">or still meaning to?</span></p>
+      <p class="quote-sub rv" style="--d:.15s">One missed due date can dent your credit score.</p>
     </div>
-    <div class="gallery" aria-label="App screenshots">
-      <div class="track" id="track">
-        <figure class="shot"><div class="phone"><img loading="lazy" src="images/01-launch.webp" alt="FinPiece launch screen" width="540" height="960"></div><figcaption>Welcome</figcaption></figure>
-        <figure class="shot"><div class="phone"><img loading="lazy" src="images/04-dashboard.webp" alt="Dashboard" width="540" height="960"></div><figcaption>Dashboard</figcaption></figure>
-        <figure class="shot"><div class="phone"><img loading="lazy" src="images/06-cards.webp" alt="Credit cards" width="540" height="960"></div><figcaption>My cards</figcaption></figure>
-        <figure class="shot"><div class="phone"><img loading="lazy" src="images/06c-payment-log.webp" alt="Payment log" width="540" height="960"></div><figcaption>Payment log</figcaption></figure>
-        <figure class="shot"><div class="phone"><img loading="lazy" src="images/07-insurance.webp" alt="Insurance" width="540" height="960"></div><figcaption>Insurance</figcaption></figure>
-        <figure class="shot"><div class="phone"><img loading="lazy" src="images/08-expenses.webp" alt="Expenses" width="540" height="960"></div><figcaption>Expenses</figcaption></figure>
-        <figure class="shot"><div class="phone"><img loading="lazy" src="images/09-given-got.webp" alt="Given-got" width="540" height="960"></div><figcaption>Given-got</figcaption></figure>
-        <figure class="shot"><div class="phone"><img loading="lazy" src="images/10-todo.webp" alt="To-Do" width="540" height="960"></div><figcaption>To-Do</figcaption></figure>
-        <figure class="shot"><div class="phone"><img loading="lazy" src="images/15-doc-vault-dark.webp" alt="Doc Vault in dark mode" width="540" height="960"></div><figcaption>Doc Vault</figcaption></figure>
-        <figure class="shot"><div class="phone"><img loading="lazy" src="images/18-budget.webp" alt="50/30/20 budget" width="540" height="960"></div><figcaption>Budget 50/30/20</figcaption></figure>
-        <figure class="shot"><div class="phone"><img loading="lazy" src="images/19-fire-plan.webp" alt="FIRE plan" width="540" height="960"></div><figcaption>FIRE plan</figcaption></figure>
-        <figure class="shot"><div class="phone"><img loading="lazy" src="images/21-rent-vs-buy.webp" alt="Rent vs buy" width="540" height="960"></div><figcaption>Rent vs buy</figcaption></figure>
-        <figure class="shot"><div class="phone"><img loading="lazy" src="images/22-export.webp" alt="Export my data" width="540" height="960"></div><figcaption>PDF export</figcaption></figure>
-        <figure class="shot"><div class="phone"><img loading="lazy" src="images/24-notifications.webp" alt="Notification settings" width="540" height="960"></div><figcaption>Reminders</figcaption></figure>
+  </section>
+
+  <!-- ================= FEATURES (scroll story) ================= -->
+  <section class="sec" id="features">
+    <div class="wrap">
+      <div class="head rv">
+        <span class="kicker">One app</span>
+        <h2>Every piece of <span class="grad-text">your money</span></h2>
+      </div>
+
+      <div class="story">
+        <div class="story-steps">
+          <article class="step on" data-i="0">
+            <span class="tag bg-pink"><svg class="i"><use href="#i-home"/></svg>Home</span>
+            <h3>See what's due, instantly</h3>
+            <ul class="bul"><li>Bills &amp; renewals first</li><li>Card use at a glance</li><li>Fits on one screen</li></ul>
+            <img class="mini" src="images/screens/04-dashboard.webp" alt="" loading="lazy" width="540" height="960">
+          </article>
+          <article class="step" data-i="1">
+            <span class="tag bg-purple"><svg class="i"><use href="#i-card"/></svg>Credit cards</span>
+            <h3>Never pay a bill late</h3>
+            <ul class="bul"><li>Due-date reminders</li><li>Limit vs used &middot; payment log</li><li>Card buys, never counted twice</li><li>Card profile, CVV kept hidden</li></ul>
+            <img class="mini" src="images/screens/06-cards.webp" alt="" loading="lazy" width="540" height="960">
+          </article>
+          <article class="step" data-i="2">
+            <span class="tag bg-pink"><svg class="i"><use href="#i-card"/></svg>Card EMIs</span>
+            <h3>What&rsquo;s this charge on my card?</h3>
+            <p class="lux lux-q">&ldquo;EMI 4/12 PRIN &#8377;2,345&rdquo; &mdash; <span class="gold">now you know what it was for.</span></p>
+            <ul class="bul" style="margin-top:18px"><li>Type the amount, see the EMI</li><li>How many left &amp; when it ends</li><li>Never counted twice</li></ul>
+            <img class="mini" src="images/screens/06c-card-emis.webp" alt="" loading="lazy" width="540" height="960">
+          </article>
+          <article class="step" data-i="3">
+            <span class="tag bg-blue"><svg class="i"><use href="#i-shield"/></svg>Insurance</span>
+            <h3>Every renewal, on time</h3>
+            <p class="lux lux-q">A loved one&rsquo;s policy should never lapse <span class="gold">just because no one reminded you.</span></p>
+            <ul class="bul" style="margin-top:18px"><li>All policies, one list</li><li>Premium &amp; cover totals</li><li>Renewal alerts</li></ul>
+            <img class="mini" src="images/screens/07-insurance.webp" alt="" loading="lazy" width="540" height="960">
+          </article>
+          <article class="step" data-i="4">
+            <span class="tag bg-teal"><svg class="i"><use href="#i-wallet"/></svg>Expenses</span>
+            <h3>Spending in one tap</h3>
+            <p class="lux lux-q">Inspired by <span class="gold">Kakeibo</span>, the Japanese art of mindful spending.</p>
+            <ul class="bul" style="margin-top:18px"><li>Filled in for you after you pay</li><li>Daily &amp; monthly totals</li><li>Your own categories</li></ul>
+            <img class="mini" src="images/screens/08-expenses.webp" alt="" loading="lazy" width="540" height="960">
+          </article>
+          <article class="step" data-i="5">
+            <span class="tag bg-green"><svg class="i"><use href="#i-users"/></svg>Given-got</span>
+            <h3>Lent or borrowed, remembered</h3>
+            <ul class="bul"><li>Who owes whom</li><li>Running balances</li><li>WhatsApp nudge</li></ul>
+            <img class="mini" src="images/screens/09-given-got.webp" alt="" loading="lazy" width="540" height="960">
+          </article>
+          <article class="step" data-i="6">
+            <span class="tag bg-purple"><svg class="i"><use href="#i-lock"/></svg>Doc Vault</span>
+            <h3>Documents, locked tight</h3>
+            <ul class="bul"><li>Encrypted notes &amp; files</li><li>Linked to a card or policy</li><li>Opens only on your phone</li></ul>
+            <img class="mini" src="images/screens/13-doc-vault.webp" alt="" loading="lazy" width="540" height="960">
+          </article>
+          <article class="step" data-i="7">
+            <span class="tag bg-orange"><svg class="i"><use href="#i-chart"/></svg>Fin strategies</span>
+            <h3>Plan your freedom</h3>
+            <p class="lux lux-q">Ever wondered <span class="gold">where your FIRE journey begins?</span></p>
+            <ul class="bul" style="margin-top:18px"><li>FIRE number</li><li>Budget &amp; car plan</li><li>Rent vs buy</li></ul>
+            <img class="mini" src="images/screens/19-fire-plan.webp" alt="" loading="lazy" width="540" height="960">
+          </article>
+          <article class="step" data-i="8">
+            <span class="tag bg-pink"><svg class="i"><use href="#i-file"/></svg>Your data</span>
+            <h3>PDF, Excel &amp; backup</h3>
+            <ul class="bul"><li>Export PDF or Excel</li><li>Import from Excel</li><li>Encrypted backup file</li></ul>
+            <img class="mini" src="images/screens/22-export.webp" alt="" loading="lazy" width="540" height="960">
+          </article>
+        </div>
+
+        <div class="story-phone" aria-hidden="true">
+          <div class="phone"><div class="screen" id="storyScreen">
+            <img class="on" src="images/screens/04-dashboard.webp" alt="" width="540" height="960">
+            <img src="images/screens/06-cards.webp" alt="" width="540" height="960" loading="lazy">
+            <img src="images/screens/06c-card-emis.webp" alt="" width="540" height="960" loading="lazy">
+            <img src="images/screens/07-insurance.webp" alt="" width="540" height="960" loading="lazy">
+            <img src="images/screens/08-expenses.webp" alt="" width="540" height="960" loading="lazy">
+            <img src="images/screens/09-given-got.webp" alt="" width="540" height="960" loading="lazy">
+            <img src="images/screens/13-doc-vault.webp" alt="" width="540" height="960" loading="lazy">
+            <img src="images/screens/19-fire-plan.webp" alt="" width="540" height="960" loading="lazy">
+            <img src="images/screens/22-export.webp" alt="" width="540" height="960" loading="lazy">
+          </div></div>
+          <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ===== Videos ===== -->
-  <section class="section" id="videos" style="padding-top:24px">
+  <!-- ================= PRIVACY ================= -->
+  <section class="sec" id="privacy" style="padding-top:40px">
     <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">Watch</span>
-        <h2>See FinPiece <span class="grad-text">in action</span></h2>
-        <p>Short videos on YouTube: a quick look at the app, and step-by-step guides for every part of it.</p>
+      <div class="head rv">
+        <div class="shield" aria-hidden="true"><i></i><i></i><i></i><span class="core"><svg class="i"><use href="#i-lock"/></svg></span></div>
+        <span class="kicker">Private by design</span>
+        <h2>Your data <span class="grad-text">never leaves</span> your phone</h2>
       </div>
+      <div class="privacy-grid">
+        <div class="tile rv"><span class="ic bg-pink"><svg class="i"><use href="#i-offline"/></svg></span><b>Fully offline</b><span>No internet needed</span></div>
+        <div class="tile rv" style="--d:.06s"><span class="ic bg-purple"><svg class="i"><use href="#i-user-x"/></svg></span><b>No sign-up</b><span>Just a 4-digit MPIN</span></div>
+        <div class="tile rv" style="--d:.12s"><span class="ic bg-teal"><svg class="i"><use href="#i-lock"/></svg></span><b>Encrypted</b><span>Phone's secure hardware</span></div>
+        <div class="tile rv"><span class="ic bg-orange"><svg class="i"><use href="#i-eye-off"/></svg></span><b>No ads, no tracking</b><span>Nothing sold or shared</span></div>
+        <div class="tile rv" style="--d:.06s"><span class="ic bg-blue"><svg class="i"><use href="#i-hash"/></svg></span><b>Last 4 digits only</b><span>Never full card numbers</span></div>
+        <div class="tile rv" style="--d:.12s"><span class="ic bg-green"><svg class="i"><use href="#i-key"/></svg></span><b>You hold the key</b><span>Recovery key, only yours</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat rv"><b data-count="0">0</b><span>Servers</span></div>
+        <div class="stat rv" style="--d:.06s"><b data-count="100" data-suffix="%">100%</b><span>Offline</span></div>
+        <div class="stat rv" style="--d:.12s"><b data-count="13">13</b><span>Languages</span></div>
+        <div class="stat rv" style="--d:.18s"><b data-count="4">4</b><span>Digit MPIN</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCREEN WALL ================= -->
+  <section class="wall" aria-label="More FinPiece screens">
+    <div class="head rv" style="margin-bottom:90px;position:relative;z-index:2">
+      <span class="kicker">Made to be a joy</span>
+      <h2>Light. Dark. <span class="grad-text">Beautiful.</span></h2>
+    </div>
+    <div class="wall-inner" aria-hidden="true">
+      <div class="wall-row" id="row1"></div>
+      <div class="wall-row rev" id="row2"></div>
+    </div>
+  </section>
+
+  <!-- ================= VIDEOS ================= -->
+  <section class="sec" id="videos" style="padding-top:40px">
+    <div class="wrap">
+      <div class="head rv"><span class="kicker">Watch</span><h2>See it <span class="grad-text">in action</span></h2></div>
       <div class="vids">
-        <a class="vid reveal" href="https://www.youtube.com/playlist?list=PLLW2fvzM_CEw" target="_blank" rel="noopener">
-          <span class="yt" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
-          <span class="tagline">Promo playlist</span>
-          <h3>FinPiece at a glance</h3>
-          <p>A quick look at cards, bills, insurance, expenses and money plans, all private on your phone.</p>
-          <span class="go">Watch on YouTube →</span>
+        <a class="vid rv" href="https://www.youtube.com/playlist?list=PLLW2fvzM_CEw" target="_blank" rel="noopener"><span class="pl"><svg><use href="#i-play"/></svg></span><span><b>FinPiece at a glance</b><span>Short promo videos</span></span></a>
+        <a class="vid rv" style="--d:.08s" href="https://www.youtube.com/playlist?list=PLR-U2-kN94wM" target="_blank" rel="noopener"><span class="pl"><svg><use href="#i-play"/></svg></span><span><b>Step-by-step guides</b><span>One video per feature</span></span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STATEMENT 5: playground ================= -->
+  <section class="quote-band" aria-label="Your financial life" style="padding-bottom:0">
+    <div class="wrap">
+      <div class="ornament rv" aria-hidden="true">✦</div>
+      <p class="quote lux rv">Your playground to become <span class="gold">a legend of your own financial life.</span></p>
+    </div>
+  </section>
+
+  <!-- ================= FINAL ================= -->
+  <section class="final" style="padding-top:70px">
+    <div class="wrap rv">
+      <img class="logo" src="images/icon-192.png" alt="" width="84" height="84">
+      <h2>Track. Plan. <span class="grad-text">Prosper.</span></h2>
+      <div class="cta">
+        <a class="btn btn-primary play" href="https://play.google.com/store/apps/details?id=com.finpiece.win" target="_blank" rel="noopener" aria-label="Get FinPiece on Google Play">
+          <svg><use href="#i-play"/></svg><span><small>GET IT ON</small><strong>Google Play</strong></span>
         </a>
-        <a class="vid reveal" href="https://www.youtube.com/playlist?list=PLR-U2-kN94wM" target="_blank" rel="noopener">
-          <span class="yt" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
-          <span class="tagline">Tutorials playlist</span>
-          <h3>Step-by-step guides</h3>
-          <p>From setting your MPIN to logging bill payments, Given-got, Doc Vault and backups. One video per part of the app.</p>
-          <span class="go">Watch on YouTube →</span>
-        </a>
       </div>
-    </div>
-  </section>
-
-  <!-- ===== Privacy ===== -->
-  <section class="section privacy" id="privacy">
-    <div class="blob b1"></div><div class="blob b2"></div>
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">Private by design</span>
-        <h2>Your data never leaves <span class="grad-text">your phone</span></h2>
-        <p>FinPiece has no server and no online account. We can't see your data, because we never receive it.</p>
-      </div>
-      <div class="priv-grid">
-        <div class="priv reveal"><div class="ic"><svg class="i"><use href="#i-offline"/></svg></div><h3>Fully offline</h3><p>FinPiece doesn't even ask for internet access. Reminders are made on your phone.</p></div>
-        <div class="priv reveal"><div class="ic"><svg class="i"><use href="#i-lock"/></svg></div><h3>Strong encryption</h3><p>Everything is encrypted and unlocked only by your MPIN and your phone's secure hardware.</p></div>
-        <div class="priv reveal"><div class="ic"><svg class="i"><use href="#i-phone"/></svg></div><h3>No sign-up</h3><p>No email, no password, no phone number. Set a 4-digit MPIN and start.</p></div>
-        <div class="priv reveal"><div class="ic"><svg class="i"><use href="#i-card"/></svg></div><h3>Never full card numbers</h3><p>Only a nickname, the bank and the last 4 digits, nothing anyone could misuse.</p></div>
-        <div class="priv reveal"><div class="ic"><svg class="i"><use href="#i-spark"/></svg></div><h3>No ads, no tracking</h3><p>Nothing is sold or shared. Your finances are not a product.</p></div>
-        <div class="priv reveal"><div class="ic"><svg class="i"><use href="#i-key"/></svg></div><h3>You hold the key</h3><p>Your recovery key resets a forgotten MPIN and opens your backup. Only you have it.</p></div>
-      </div>
-      <p class="reveal" style="text-align:center;margin:36px 0 0;position:relative;z-index:1"><a href="https://finpiece.github.io/finpiece_privacy_policy/" style="color:#FF9BC4;font-weight:700">Read the full privacy policy →</a></p>
-    </div>
-  </section>
-
-  <!-- ===== Money tips ===== -->
-  <section class="section tips" id="money-tips">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">Money awareness</span>
-        <h2>Smart money rules, <span class="grad-text">made simple</span></h2>
-        <p>Rules of thumb many Indian families use, and FinPiece helps you follow them every day.</p>
-      </div>
-      <div class="disclaimer reveal" role="note">
-        <svg class="i"><use href="#i-info"/></svg>
-        <span><b>(For financial awareness only, not financial advice.)</b> These are general rules of thumb, not recommendations for you. Your situation may differ, so please speak to a SEBI-registered investment adviser before big money decisions.</span>
-      </div>
-      <div class="tip-grid">
-        <div class="tip tg1 reveal"><div class="big">30%</div><h3>Keep card use under 30%</h3><p>Using a large part of your credit limit can pull your credit score down. Try to keep each card's use below about 30% of its limit.</p><span class="inapp">In FinPiece: utilization limit &amp; monthly win</span></div>
-        <div class="tip tg2 reveal"><div class="big">Full</div><h3>Pay the full bill, not the minimum</h3><p>Paying only the "minimum due" leaves the rest on interest that can cost 3–4% a month, often over 40% a year. Late payments also hurt your credit score.</p><span class="inapp">In FinPiece: due-date reminders until paid</span></div>
-        <div class="tip tg3 reveal"><div class="big">6 mo</div><h3>Build an emergency fund</h3><p>Keep about 6 months of expenses in safe, easy-to-reach places for job loss, illness or surprises, before you invest for long-term goals.</p><span class="inapp">In FinPiece: Financial Health Check</span></div>
-        <div class="tip tg4 reveal"><div class="big">10×</div><h3>Term cover of 10× income</h3><p>If your family depends on your income, term life cover of at least 10 times your yearly income (plus loans) is a common starting point.</p><span class="inapp">In FinPiece: cover check in Health Check</span></div>
-        <div class="tip tg5 reveal"><div class="big">50/30/20</div><h3>Split your income</h3><p>A simple start: 50% for needs, 30% for investments and 20% for wants. Adjust it to your life, but keep the investing habit.</p><span class="inapp">In FinPiece: Budget 50/30/20</span></div>
-        <div class="tip tg6 reveal"><div class="big">20/4/15</div><h3>Buying a car?</h3><p>Pay at least 20% down, take the loan for at most 4 years, and keep the EMI within 15% of your monthly income.</p><span class="inapp">In FinPiece: Car plan</span></div>
-        <div class="tip tg7 reveal"><div class="big">≤ 50%</div><h3>Cap all your EMIs</h3><p>Keep all EMIs together within half of your take-home pay, and lower is safer. It leaves room for savings and surprises.</p><span class="inapp">In FinPiece: safe EMI limit</span></div>
-        <div class="tip tg8 reveal"><div class="big">25×</div><h3>Your FIRE number</h3><p>A popular shortcut for retiring early is 25 times your yearly expenses. With India's higher inflation, many people aim for more.</p><span class="inapp">In FinPiece: FIRE plan</span></div>
-        <div class="tip tg9 reveal"><div class="big">72</div><h3>The rule of 72</h3><p>Divide 72 by the yearly return to see roughly how many years money takes to double. At 12% that's about 6 years, and at 6% about 12.</p><span class="inapp">Starting early matters most</span></div>
-      </div>
-      <div class="marquee reveal" aria-hidden="true">
-        <div class="row">
-          <span>Renew insurance before it lapses</span><span>Track every spend, big or small</span><span>Pay card bills in full</span><span>Keep an emergency fund</span><span>Never share your full card number or OTP</span><span>Review your budget every month</span><span>Start investing early</span>
-          <span>Renew insurance before it lapses</span><span>Track every spend, big or small</span><span>Pay card bills in full</span><span>Keep an emergency fund</span><span>Never share your full card number or OTP</span><span>Review your budget every month</span><span>Start investing early</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== Languages ===== -->
-  <section class="section" style="padding-top:24px">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">Speaks your language</span>
-        <h2>English and <span class="grad-text">12 Indian languages</span></h2>
-      </div>
-      <ul class="langs reveal" aria-label="Supported languages">
-        <li lang="en">English</li><li lang="hi">हिन्दी</li><li lang="mr">मराठी</li><li lang="bn">বাংলা</li><li lang="gu">ગુજરાતી</li>
-        <li lang="ta">தமிழ்</li><li lang="te">తెలుగు</li><li lang="kn">ಕನ್ನಡ</li><li lang="ml">മലയാളം</li><li lang="pa">ਪੰਜਾਬੀ</li>
-        <li lang="or">ଓଡ଼ିଆ</li><li lang="as">অসমীয়া</li><li lang="ur" dir="rtl">اردو</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- ===== FAQ ===== -->
-  <section class="section" id="faq" style="padding-top:24px">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <span class="eyebrow">Questions</span>
-        <h2>Good to <span class="grad-text">know</span></h2>
-      </div>
-      <div class="faq">
-        <details class="reveal"><summary>Where can I download FinPiece?</summary><p>FinPiece is live on <a href="https://play.google.com/store/apps/details?id=com.finpiece.win" target="_blank" rel="noopener">Google Play</a> for Android phones and tablets. New to it? The <a href="https://www.youtube.com/playlist?list=PLR-U2-kN94wM" target="_blank" rel="noopener">tutorial videos</a> walk you through every part of the app.</p></details>
-        <details class="reveal"><summary>Does FinPiece need the internet?</summary><p>No. FinPiece works fully offline and doesn't even ask for internet access. Only Google Play uses the internet, for the Premium subscription.</p></details>
-        <details class="reveal"><summary>Where is my data stored? Can you see it?</summary><p>Only on your phone, encrypted. There is no server and no account, so we never receive your data and can't see it.</p></details>
-        <details class="reveal"><summary>What happens if I change my phone?</summary><p>Make one encrypted backup file in My account › Backup &amp; new phone, and keep it somewhere safe, like Google Drive or email. On the new phone, choose "I have a backup from my old phone", enter your recovery key, and everything comes back. Premium returns through Google Play on the same Google account.</p></details>
-        <details class="reveal"><summary>What if I forget my MPIN?</summary><p>Use your recovery key to set a new MPIN without losing anything. Keep the key safe: it's the only way in.</p></details>
-        <details class="reveal"><summary>Does FinPiece connect to my bank or read my SMS?</summary><p>No. FinPiece never connects to banks and doesn't read SMS. You add bills and payments yourself, which keeps everything private.</p></details>
-        <details class="reveal"><summary>Is FinPiece financial advice?</summary><p>No. FinPiece is a tracking and planning tool, and the money tips on this page are for awareness only. For investment decisions, please speak to a SEBI-registered investment adviser.</p></details>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== Final CTA ===== -->
-  <section class="final">
-    <div class="wrap">
-      <div class="final-card reveal">
-        <span class="ring" style="width:420px;height:420px;left:-140px;top:-160px"></span>
-        <span class="ring" style="width:520px;height:520px;right:-200px;bottom:-260px"></span>
-        <img class="logo" src="images/icon-256.webp" alt="FinPiece app icon" width="84" height="84">
-        <h2>Track. Plan. Prosper.</h2>
-        <p>FinPiece is now on Google Play. Bring every piece of your money together, privately, on your phone.</p>
-        <div class="cta-row">
-          <a class="play-soon" href="https://play.google.com/store/apps/details?id=com.finpiece.win" target="_blank" rel="noopener" aria-label="Get FinPiece on Google Play">
-            <svg class="i tri" style="fill:url(#triGrad);stroke:none"><use href="#i-play"/></svg>
-            <span><small>Get it on</small><strong>Google Play</strong></span>
-          </a>
-          <a class="btn-ghost" href="https://www.youtube.com/playlist?list=PLR-U2-kN94wM" target="_blank" rel="noopener"><svg class="i"><use href="#i-play"/></svg>Watch the tutorials</a>
-        </div>
-      </div>
+      <ul class="ticks" style="justify-content:center"><li><svg class="i"><use href="#i-check"/></svg>Android</li><li><svg class="i"><use href="#i-check"/></svg>English + 12 Indian languages</li></ul>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <a class="brand" href="#top"><img src="images/icon-192.png" alt="" width="38" height="38"><span>FinPiece</span></a>
+    <span>© 2026 FinPiece</span>
     <nav aria-label="Footer">
-      <a href="#features">Features</a>
-      <a href="#videos">Videos</a>
-      <a href="#money-tips">Money tips</a>
       <a href="https://play.google.com/store/apps/details?id=com.finpiece.win" target="_blank" rel="noopener">Google Play</a>
+      <a href="/app/">Laptop app</a>
       <a href="https://finpiece.github.io/finpiece_privacy_policy/">Privacy policy</a>
       <a href="mailto:finpiece.win@gmail.com">finpiece.win@gmail.com</a>
     </nav>
-    <p class="fine">© 2026 FinPiece. Money tips on this site are for awareness only and are not financial advice. Screens shown use sample data. Google Play and YouTube are trademarks of Google LLC.</p>
   </div>
 </footer>
 
 <script>
-  (function () {
-    // Sticky nav border
-    var nav = document.getElementById('nav');
-    var onScroll = function () { nav.classList.toggle('scrolled', window.scrollY > 8); };
-    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+(function () {
+  var d = document.documentElement;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia && matchMedia('(pointer: fine)').matches;
 
-    // Theme toggle
-    var root = document.documentElement;
-    document.getElementById('themeBtn').addEventListener('click', function () {
-      var cur = root.getAttribute('data-theme') ||
-        (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      var next = cur === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem('fp-theme', next); } catch (e) {}
+  // Theme toggle (remembered on this device only)
+  document.getElementById('theme').addEventListener('click', function () {
+    var t = d.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    d.setAttribute('data-theme', t);
+    try { localStorage.setItem('fp-theme', t); } catch (e) {}
+  });
+
+  // Header shadow + scroll progress + active nav link
+  var top = document.querySelector('header.top'), bar = document.querySelector('.progress');
+  var navLinks = [].slice.call(document.querySelectorAll('.links a'));
+  var ticking = false;
+  function onScroll() {
+    var y = window.scrollY, h = document.documentElement.scrollHeight - innerHeight;
+    top.classList.toggle('scrolled', y > 10);
+    bar.style.transform = 'scaleX(' + (h > 0 ? y / h : 0) + ')';
+    var cur = null;
+    navLinks.forEach(function (a) { var s = document.querySelector(a.getAttribute('href')); if (s && s.getBoundingClientRect().top < innerHeight * .4) cur = a; });
+    navLinks.forEach(function (a) { a.classList.toggle('on', a === cur); });
+    ticking = false;
+  }
+  addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+
+  // Rotating word in the hero
+  var words = ['every payment', 'card bills', 'card EMIs', 'insurance', 'expenses', 'lent money', 'documents', 'FIRE plan'];
+  var rot = document.getElementById('rot'), wi = 0;
+  if (!reduce) setInterval(function () {
+    wi = (wi + 1) % words.length;
+    rot.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-10px)' }], { duration: 220, fill: 'forwards' }).onfinish = function () {
+      rot.textContent = words[wi];
+      rot.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 260, fill: 'forwards' });
+    };
+  }, 2600);
+
+  // Hero phone: cycle screens
+  var heroImgs = [].slice.call(document.querySelectorAll('#heroScreen img')), hi = 0;
+  if (!reduce) setInterval(function () {
+    heroImgs[hi].classList.remove('on'); hi = (hi + 1) % heroImgs.length; heroImgs[hi].classList.add('on');
+  }, 3200);
+
+  // Hero phone tilts with the cursor; spotlight follows it
+  var stage = document.getElementById('stage'), phone = document.getElementById('heroPhone'), spot = document.querySelector('.spot');
+  if (fine && !reduce) {
+    stage.addEventListener('pointermove', function (e) {
+      var r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      phone.style.setProperty('--ry', (x * 30) + 'deg'); phone.style.setProperty('--rx', (-y * 22) + 'deg');
     });
+    stage.addEventListener('pointerleave', function () { phone.style.setProperty('--ry', '-16deg'); phone.style.setProperty('--rx', '6deg'); });
+    addEventListener('pointermove', function (e) { spot.style.opacity = 1; spot.style.left = e.clientX + 'px'; spot.style.top = e.clientY + 'px'; }, { passive: true });
+    [].forEach.call(document.querySelectorAll('.tile'), function (t) {
+      t.addEventListener('pointermove', function (e) { var r = t.getBoundingClientRect(); t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
+    });
+  }
 
-    // Gallery: duplicate once for a seamless loop
-    var track = document.getElementById('track');
-    if (track) {
-      Array.prototype.slice.call(track.children).forEach(function (n) {
-        var c = n.cloneNode(true); c.setAttribute('aria-hidden', 'true');
-        c.querySelectorAll('img').forEach(function (i) { i.alt = ''; });
-        track.appendChild(c);
+  // Count-up numbers
+  function countUp(el) {
+    var end = +el.getAttribute('data-count'), pre = el.getAttribute('data-prefix') || '', suf = el.getAttribute('data-suffix') || '';
+    if (reduce || !end) { el.textContent = pre + end.toLocaleString('en-IN') + suf; return; }
+    var t0 = performance.now(), dur = 1400;
+    (function step(t) { var p = Math.min(1, (t - t0) / dur), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
+      el.textContent = pre + v.toLocaleString('en-IN') + suf; if (p < 1) requestAnimationFrame(step); })(t0);
+  }
+
+  // Reveal on scroll
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in');
+        [].forEach.call(e.target.querySelectorAll('[data-count]'), countUp);
+        if (e.target.hasAttribute('data-count')) countUp(e.target);
+        io.unobserve(e.target);
       });
-    }
+    }, { threshold: .15 });
+    [].forEach.call(document.querySelectorAll('.rv, .chip strong[data-count]'), function (el) { io.observe(el); });
 
-    // Reveal on scroll
-    var els = document.querySelectorAll('.reveal');
-    if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    els.forEach(function (e) { io.observe(e); });
-  })();
+    // Scroll story: the step in the middle of the screen picks the phone screen
+    var steps = [].slice.call(document.querySelectorAll('.step'));
+    var sImgs = [].slice.call(document.querySelectorAll('#storyScreen img'));
+    var dots = [].slice.call(document.querySelectorAll('#dots i'));
+    var so = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var i = +e.target.getAttribute('data-i');
+        steps.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+        sImgs.forEach(function (im, k) { im.classList.toggle('on', k === i); });
+        dots.forEach(function (dt, k) { dt.classList.toggle('on', k === i); });
+      });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    steps.forEach(function (s) { so.observe(s); });
+  } else {
+    [].forEach.call(document.querySelectorAll('.rv'), function (el) { el.classList.add('in'); });
+  }
+
+  // Screen wall: two endless rows (each list is doubled so the loop is seamless)
+  var A = ['04-dashboard', 'quick-entry', '06b-card-details', '15-doc-vault-dark', '18-budget', '09b-given-got-person', '24-notifications', '10-todo', '25-import-excel'];
+  var B = ['05-dashboard-dark', 'smart-capture', '06c-card-emis', '16-health-check', '02-set-your-mpin', '07-insurance', '19-fire-plan', '13-doc-vault', '08-expenses', '06-cards'];
+  function fill(id, list) {
+    var html = '';
+    list.concat(list).forEach(function (n) { html += '<img src="images/screens/' + n + '.webp" alt="" loading="lazy" width="540" height="960">'; });
+    document.getElementById(id).innerHTML = html;
+  }
+  fill('row1', A); fill('row2', B);
+})();
 </script>
 </body>
 </html>
